@@ -1,5 +1,4 @@
 \section{Organizzazione del Repository, Ambienti e Pipeline CI/CD}
-\label{sec:repository_pipeline}
 
 \subsection{Struttura del Repository e Separazione delle Responsabilità}
 Il codice sorgente di TEPO è organizzato secondo un'architettura a monorepo multi-modulo, consultabile pubblicamente sul repository istituzionale di progetto:
@@ -8,13 +7,14 @@ Il codice sorgente di TEPO è organizzato secondo un'architettura a monorepo mul
 \end{center}
 Tale configurazione garantisce la sincronizzazione atomica tra il codice del backend, il client web, gli script di automazione e le configurazioni di deployment, prevenendo disallineamenti di versione tra i contratti API e l'interfaccia utente.
 
-L'albero del repository è articolato come illustrato di seguito:
+L'albero del repository è articolato come mostrato nel Listing~\ref{lst:repo_tree}:
 
-\begin{lstlisting}[caption={Albero della struttura del repository monorepo di TEPO.}, label={lst:repo_tree}]
+\begin{lstlisting}[caption={Albero della struttura del repository monorepo di TEPO.}, label={lst:repo_tree},
+                   basicstyle=\ttfamily\scriptsize, aboveskip=0pt, belowskip=0pt]
 TEPO/
 |-- .github/
-|   \-- workflows/
-|       \-- ci.yml                 # Pipeline di CI/CD (GitHub Actions)
+|   `-- workflows/
+|       `-- ci.yml                 # Pipeline di CI/CD (GitHub Actions)
 |-- backend/                       # Applicazione Spring Boot (Java 21 LTS)
 |   |-- src/
 |   |   |-- main/
@@ -23,14 +23,14 @@ TEPO/
 |   |   |   |   |-- api/           # Controller REST e gestione eccezioni
 |   |   |   |   |-- application/   # Servizi applicativi e repository JPA
 |   |   |   |   |-- configuration/ # Configurazione Spring, CORS, SPA forward
-|   |   |   |   |-- domain/        # Entita di dominio ed enumerazioni
-|   |   |   |   \-- optimization/  # Solver OR-Tools, spiegazioni, hasher
-|   |   |   \-- resources/
+|   |   |   |   |-- domain/        # Modello di dominio ed enumerazioni
+|   |   |   |   `-- optimization/  # Solver OR-Tools, spiegazioni, hasher
+|   |   |   `-- resources/
 |   |   |       |-- application.yaml  # Configurazione profili e timeout
-|   |   |       \-- db/migration/     # Migrazioni Flyway (V1, V2)
-|   |   \-- test/java/it/unitn/tepo/  # Suite test backend (119 test verdi)
+|   |   |       `-- db/migration/     # Migrazioni Flyway (V1, V2)
+|   |   `-- test/java/it/unitn/tepo/  # Suite test backend (125 test verdi)
 |   |-- Dockerfile                 # Immagine multi-stage backend (Maven + JRE 21)
-|   \-- pom.xml                    # Gestione dipendenze Maven e OR-Tools native
+|   `-- pom.xml                    # Gestione dipendenze Maven e OR-Tools native
 |-- frontend/                      # Client Web SPA (React 18 + TypeScript + Vite)
 |   |-- src/
 |   |   |-- components/            # Shell applicativa, navigazione, grafici SVG
@@ -41,34 +41,32 @@ TEPO/
 |   |   |-- styles/                # Token grafici del design system civico
 |   |   |-- test/                  # Suite test frontend Vitest (69 test verdi)
 |   |   |-- main.tsx               # Entry point e routing applicativo SPA
-|   |   \-- types.ts               # Contratti TypeScript condivisi
+|   |   `-- types.ts               # Contratti TypeScript condivisi
 |   |-- Dockerfile                 # Immagine multi-stage frontend (Vite + Nginx)
 |   |-- nginx.conf                 # Configurazione reverse proxy e fallback SPA
 |   |-- package.json               # Dipendenze npm e configurazione script
-|   \-- vite.config.ts             # Configurazione Vite e test runner Vitest
-|-- icon/                          # Loghi vettoriali e asset grafici dell'app
+|   `-- vite.config.ts             # Configurazione Vite e test runner Vitest
 |-- scripts/
-|   |-- test-backend.ps1           # Script collaudo backend via Docker (Windows)
-|   \-- test-backend.sh            # Script collaudo backend via Docker (Linux/macOS)
+|   |-- test-backend.ps1           # Script collaudo backend via Docker (Windows/PowerShell)
+|   `-- test-backend.sh            # Script collaudo backend via Docker (Linux/macOS)
 |-- .env.example                   # Modello esplicativo delle variabili d'ambiente
 |-- docker-compose.yaml            # Orchestrazione locale (db + backend + frontend)
 |-- Dockerfile                     # Immagine unificata multi-servizio per cloud
-|-- ISTRUZIONI-AVVIO.md            # Manuale operativo di esecuzione e collaudo
 |-- README.md                      # Documentazione tecnica generale e badge di CI
-\-- render.yaml                    # Blueprint Infrastructure-as-Code per Render
+`-- render.yaml                    # Blueprint Infrastructure-as-Code per Render
 \end{lstlisting}
 
 \subsection{Strategia di Branching e Convenzioni di Versione}
-Per garantire l'integrità del ramo principale di produzione (`main`) e favorire lo sviluppo concorrente e tracciabile, il team ha adottato una strategia di branching basata su \emph{Feature Branching} con revisione formale tramite Pull Request (PR) e verifica automatica in CI.
+Per garantire l'integrità del ramo principale di produzione (\texttt{main}) e favorire lo sviluppo concorrente e tracciabile, il team ha adottato una strategia di branching basata su \emph{Feature Branching} con revisione formale tramite Pull Request (PR) e verifica automatica in CI.
 
 \subsubsection{Tassonomia dei Rami}
 La denominazione dei rami segue una tassonomia semantica prefissata:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
-    \item \textbf{\texttt{feat/*}}: Implementazione di nuove funzionalità di dominio, endpoint REST o viste operative (es. `feat/cp-sat-solver`, `feat/view-scenario-builder`, `feat/ai-rule-engine`).
-    \item \textbf{\texttt{test/*}}: Sviluppo di suite di test automatici, benchmark prestazionali o generatori di scenari randomizzati (es. `test/solver-parity`, `test/frontend-foundation`).
-    \item \textbf{\texttt{style/*}}: Raffinamento del design system, accessibilità, palette e temi ad alto contrasto (es. `style/design-tokens`, `style/view-map`).
-    \item \textbf{\texttt{chore/*}}: Manutenzione dell'infrastruttura, configurazione Docker, lockfile e toolchain (es. `chore/deploy-docker`, `chore/frontend-toolchain`).
-    \item \textbf{\texttt{docs/*}}: Redazione della documentazione tecnica, manualistica e allineamento dei deliverable (es. `docs/readme-and-ci`, `docs/d2-specification`).
+    \item \textbf{\texttt{feat/*}}: Implementazione di nuove funzionalità di dominio, endpoint REST o viste operative (es. \texttt{feat/cp-sat-solver}, \texttt{feat/view-scenario-builder}, \texttt{feat/ai-rule-engine}).
+    \item \textbf{\texttt{test/*}}: Sviluppo di suite di test automatici, benchmark prestazionali o generatori di scenari randomizzati (es. \texttt{test/solver-core}, \texttt{test/solver-randomized}, \texttt{test/frontend-foundation}).
+    \item \textbf{\texttt{style/*}}: Raffinamento del design system, accessibilità, palette e temi ad alto contrasto (es. \texttt{style/design-tokens}, \texttt{style/view-map}).
+    \item \textbf{\texttt{chore/*}}: Manutenzione dell'infrastruttura, configurazione Docker, lockfile e toolchain (es. \texttt{chore/deploy-docker}, \texttt{chore/frontend-toolchain}).
+    \item \textbf{\texttt{docs/*}}: Redazione della documentazione tecnica, manualistica e allineamento dei deliverable (es. \texttt{docs/readme-and-ci}).
 \end{itemize}
 
 \subsubsection{Convenzione dei Messaggi di Commit}
@@ -78,15 +76,15 @@ In ossequio al principio di trasparenza e tracciabilità richiesto dal corso, i 
 \end{center}
 Esempi reali tratti dalla cronologia di TEPO includono:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.15em]
-    \item \texttt{feat(optimization):} integrazione solver CP-SAT e tie-break lessicografico;
-    \item \texttt{feat(views):} mappa georeferenziata degli edifici di Trento con Leaflet;
-    \item \texttt{test(solver):} parità formale tra solver esatto e brute-force su 100 istanze;
-    \item \texttt{fix(map):} dark filter su OpenStreetMap per visualizzazione pulita;
-    \item \texttt{chore(deploy):} blueprint Infrastructure-as-Code per Render e dynamic port.
+    \item \texttt{feat(optimization):} solver esatto OR-Tools CP-SAT con tie-break lessicografico;
+    \item \texttt{feat(views):} mappa georeferenziata degli edifici di Trento;
+    \item \texttt{test(optimization):} problemi randomizzati e parità CP-SAT;
+    \item \texttt{style(views):} mappa interattiva;
+    \item \texttt{chore(deploy):} container Docker, ambiente locale e blueprint Render.
 \end{itemize}
 
 \subsection{Pipeline di Continuous Integration e Continuous Deployment}
-L'affidabilità del sistema è garantita da una pipeline di automazione configurata tramite GitHub Actions (`.github/workflows/ci.yml`), che viene eseguita automaticamente ad ogni operazione di \texttt{push} o apertura di \texttt{pull\_request} verso il ramo \texttt{main}.
+L'affidabilità del sistema è garantita da una pipeline di automazione configurata tramite GitHub Actions (\texttt{.github/workflows/ci.yml}), che viene eseguita automaticamente ad ogni operazione di \texttt{push} o apertura di \texttt{pull\_request} verso il ramo \texttt{main}.
 
 \begin{figure}[H]
     \centering
@@ -113,7 +111,7 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
         };
         \node[stage] (b1) at (-3.8, -2.15) {Checkout Repository \& Setup JDK 21 (Temurin)};
         \node[stage] (b2) at (-3.8, -2.95) {Cache Dipendenze Maven (\texttt{\textasciitilde/.m2/repository})};
-        \node[stage] (b3) at (-3.8, -3.75) {Esecuzione 119 Test Unitari e Solver (\texttt{mvn test})};
+        \node[stage] (b3) at (-3.8, -3.75) {Esecuzione 125 Test Unitari e Solver (\texttt{mvn -B clean test})};
 
         % Right Column: Frontend Job (Centered at x = +3.8)
         \node[jobheader, fill=cyan!15, draw=cyan!80] (frontend_job) at (3.8, -1.25) {
@@ -121,8 +119,8 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
         };
         \node[stage] (f1) at (3.8, -2.15) {Checkout Repository \& Setup Node.js 24};
         \node[stage] (f2) at (3.8, -2.95) {Installazione Deterministica Dipendenze (\texttt{npm ci})};
-        \node[stage] (f3) at (3.8, -3.75) {Esecuzione 69 Test Unitari e Viste (\texttt{vitest})};
-        \node[stage] (f4) at (3.8, -4.55) {Compilazione Bundle Statico (\texttt{vite build})};
+        \node[stage] (f3) at (3.8, -3.75) {Esecuzione 69 Test Unitari e Viste (\texttt{npm test})};
+        \node[stage] (f4) at (3.8, -4.55) {Compilazione e Type Check (\texttt{npm run build})};
 
         % Bottom Node: Deploy Job
         \node[draw=tepogreen!80, fill=tepogreen!15, rounded corners=3pt, thick, align=center, text width=14.2cm, minimum height=0.9cm] (deploy_job) at (0, -5.85) {
@@ -153,33 +151,33 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
     \label{fig:pipeline_ci}
 \end{figure}
 
-Il flusso della pipeline si articola in tre job indipendenti e coordinati:
+La Figura~\ref{fig:pipeline_ci} riassume il flusso, articolato in due job di test indipendenti e un job di deploy dipendente dal loro successo:
 \begin{enumerate}[leftmargin=1.5em, itemsep=0.3em]
-    \item \textbf{\texttt{test-backend}}: Esegue un ambiente pulito `ubuntu-latest` configurato con Eclipse Temurin JDK 21. Compila il sorgente Java, inizializza le librerie native C++ di Google OR-Tools ed esegue la suite completa di 119 test automatici (unitari, di regressione, parità solver e integrazione web).
-    \item \textbf{\texttt{test-frontend}}: Opera in ambiente `ubuntu-latest` con runtime Node.js 24. Installa in modo deterministico le dipendenze tramite `npm ci`, esegue i 69 test automatici con Vitest e React Testing Library, e infine compila il bundle statico di produzione verificando l'assenza di errori di sintassi o violazioni di tipo TypeScript.
-    \item \textbf{\texttt{deploy}}: Condizionato al superamento con esito positivo di entrambi i job di test e vincolato ai soli commit integrati sul ramo `main`. Invia una richiesta HTTP POST autenticata all'endpoint di webhook della piattaforma Render, innescando la ricompilazione e la pubblicazione automatica in cloud dell'immagine Docker aggiornata, senza disservizi per l'utente (\emph{zero-downtime rolling update}).
+    \item \textbf{\texttt{test-backend}}: Esegue in un ambiente pulito \texttt{ubuntu-latest} configurato con Eclipse Temurin JDK 21. Compila il sorgente Java, inizializza le librerie native C++ di Google OR-Tools ed esegue la suite completa di 125 test automatici (unitari, di regressione, parità solver e integrazione web).
+    \item \textbf{\texttt{test-frontend}}: Opera in ambiente \texttt{ubuntu-latest} con runtime Node.js 24. Installa in modo deterministico le dipendenze tramite \texttt{npm ci}, esegue i 69 test automatici con Vitest e React Testing Library, e infine compila il bundle statico di produzione verificando l'assenza di errori di sintassi o violazioni di tipo TypeScript.
+    \item \textbf{\texttt{deploy}}: Condizionato al superamento con esito positivo di entrambi i job di test e vincolato ai soli commit integrati sul ramo \texttt{main}. Invia una richiesta HTTP POST all'URL segreto del deploy hook della piattaforma Render, innescando la ricompilazione e la pubblicazione automatica in cloud dell'immagine Docker aggiornata, con aggiornamento progressivo dell'istanza.
 \end{enumerate}
 
 \subsection{Configurazione degli Ambienti e Manuale di Avvio}
-Per agevolare il collaudo da parte della commissione d'esame e dei tecnici comunali, TEPO è predisposto per operare in tre modalità distinte:
+Per agevolare il collaudo da parte della commissione d'esame e dei tecnici comunali, TEPO è predisposto per due modalità operative e una modalità di verifica:
 
-\subsubsection{1. Avvio Rapido con Docker Compose (Consigliato)}
-È la modalità consigliata per qualunque sistema operativo, in quanto non richiede l'installazione locale di Java, Maven o Node.js, necessitando del solo demone Docker Desktop:
+\subsubsection{Avvio Rapido con Docker Compose (Consigliato)}
+È la modalità consigliata per qualunque sistema operativo, in quanto non richiede l'installazione locale di Java, Maven o Node.js, richiedendo solo Docker Desktop:
 \begin{lstlisting}[language=bash]
 # Dalla radice del repository:
 docker compose up --build
 \end{lstlisting}
 L'orchestrazione avvia automaticamente tre container interconnessi:
 \begin{itemize}[leftmargin=1.4em, itemsep=0.25em]
-    \item \textbf{\texttt{tepo-db}}: Database PostgreSQL 16 su porta \texttt{5432}, inizializzato con volume persistente e schema Flyway;
-    \item \textbf{\texttt{tepo-backend}}: Backend Spring Boot su porta \texttt{8080}, pronto all'indirizzo:\\
+    \item \textbf{\texttt{tepo-db}}: Database PostgreSQL 16 sulla porta \texttt{5432}, inizializzato con volume persistente e schema Flyway;
+    \item \textbf{\texttt{tepo-backend}}: Backend Spring Boot sulla porta \texttt{8080}, pronto all'indirizzo:\\
     \mbox{\url{http://localhost:8080}};
-    \item \textbf{\texttt{tepo-frontend}}: Web server Nginx su porta \texttt{5173}, accessibile all'indirizzo:\\
+    \item \textbf{\texttt{tepo-frontend}}: Web server Nginx sulla porta \texttt{5173}, accessibile all'indirizzo:\\
     \mbox{\url{http://localhost:5173}}.
 \end{itemize}
 
-\subsubsection{2. Esecuzione in Ambiente di Sviluppo Locale (Hot-Reload)}
-Per attività di modifica o debug con ricaricamento istantaneo del codice sorgente:
+\subsubsection{Esecuzione in Ambiente di Sviluppo Locale (Hot-Reload frontend)}
+Per attività di modifica o debug, con hot-reload del frontend Vite e riavvio del backend per le modifiche Java:
 \begin{lstlisting}[language=bash]
 # 1. Avvio del solo container database:
 docker compose up -d db
@@ -194,15 +192,18 @@ npm install
 npm run dev
 \end{lstlisting}
 
-\subsubsection{3. Esecuzione della Suite di Test}
+\subsubsection{Esecuzione della Suite di Test}
 La verifica della qualità del codice può essere replicata fedelmente in locale:
 \begin{lstlisting}[language=bash]
-# Test backend completi:
-cd backend && mvn test
+# Test backend completi (dalla radice):
+mvn -f backend/pom.xml test
 
-# Test frontend completi:
-cd frontend && npm test
+# Test frontend completi (dalla radice):
+npm --prefix frontend test
 
-# Script dedicato per Windows (supporto architetture x64/ARM64):
+# Script di collaudo backend via Docker (Windows/PowerShell, dalla radice):
 .\scripts\test-backend.ps1
+
+# Script equivalente per Linux/macOS (dalla radice):
+./scripts/test-backend.sh
 \end{lstlisting}

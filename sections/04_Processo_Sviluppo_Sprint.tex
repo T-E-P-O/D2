@@ -53,7 +53,7 @@ La Figura~\ref{fig:roadmap_sprint} riassume la traiettoria temporale e i deliver
             \textbf{Incremento:} Sensitivity Engine, Compare View, Store Client\\
             \textbf{Complessità:} 21 Story Points
         };
-        \node[titlebox] at (s3.north) {Sprint 3: What-If e Sensibilità};
+        \node[titlebox] (t3) at (s3.north) {Sprint 3: What-If e Sensibilità};
 
         \node[sprintbox] (s4) at (7.8cm, -4.9cm) {
             \\[0.35cm]
@@ -69,10 +69,8 @@ La Figura~\ref{fig:roadmap_sprint} riassume la traiettoria temporale e i deliver
 
         % Flow arrows connecting the 4 sprints
         \draw[arrow] (s1.east) -- (s2.west);
-        \draw[arrow] ([xshift=-1.5cm]s2.south) -- ++(0, -0.45cm)
-            -- node[pos=0.30, fill=white, draw=tepoblue!70, rounded corners=2pt, inner sep=2.5pt, font=\scriptsize\bfseries, text=tepoblue!90] {Incremento}
-               ([xshift=1.5cm]s3.north |- 0, -2.6cm)
-            -- ([xshift=1.5cm]s3.north);
+        \draw[arrow] (s2.south west) -- (t3.north east);
+        \node[fill=white, draw=tepoblue!70, rounded corners=2pt, inner sep=1.5pt, font=\fontsize{5}{6}\selectfont\bfseries, text=tepoblue!90] at (3.7,-2.35) {Incremento};
         \draw[arrow] (s3.east) -- (s4.west);
     \end{tikzpicture}
     \caption{Roadmap evolutiva dei quattro sprint di sviluppo di TEPO.}
@@ -104,7 +102,7 @@ Le User Story completate sono:
 \subsubsection{Evoluzione Architetturale dello Sprint 1}
 La Figura~\ref{fig:cmp_sprint1} illustra il diagramma dei componenti dello Sprint 1, evidenziando la separazione tra il livello di presentazione React, i controller REST di lettura e il database relazionale.
 
-\begin{figure}[H]
+\begin{figure}[t]
     \centering
     \begin{tikzpicture}[
         node distance=0.9cm and 1.2cm,
@@ -143,7 +141,7 @@ La Figura~\ref{fig:cmp_sprint1} illustra il diagramma dei componenti dello Sprin
 
 La struttura delle classi del modello di dominio introdotta nello Sprint 1 è delineata nella Figura~\ref{fig:class_sprint1}.
 
-\begin{figure}[H]
+\begin{figure}[t]
     \centering
     \begin{tikzpicture}[
         node distance=0.8cm and 2.6cm,
@@ -216,8 +214,8 @@ La struttura delle classi del modello di dominio introdotta nello Sprint 1 è de
 
 \subsubsection{Test Effettuati ed Evidenze di Collaudo}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Test di Coerenza del Dataset (\texttt{DemoDatasetCoherenceTest}):} Verifica automatica sul dataset caricato da \texttt{DemoDataLoader}: assenza di valori nulli su campi obbligatori, correttezza dei vincoli di unicità degli identificativi e corrispondenza referenziale degli edifici (100 edifici, 300 interventi, 6 tipologie caricate con successo).
-    \item \textbf{Test di Integrazione Controller REST:} Verifica delle risposte HTTP 200 su \texttt{/api/buildings}, \texttt{/api/interventions} e \texttt{/api/map/buildings}.
+    \item \textbf{Test di Coerenza del Dataset (\texttt{DemoDatasetCoherenceTest}):} Verifica automatica sul dataset caricato da \texttt{DemoDataLoader}: conteggi attesi (100 edifici, 300 interventi, 6 tipologie), provenienza \texttt{SYNTHETIC} per tutte le opzioni, coerenza dei risparmi economici e delle riduzioni di CO\textsubscript{2} con i fattori per vettore energetico, e plausibilità dei payback dichiarati.
+    \item \textbf{Test dei Controller REST:} Collaudo di \texttt{ScenarioController} (endpoint di ping e ottimizzazione) e di \texttt{ImportController}; i controller di consultazione del catalogo non dispongono di test dedicati nel repository.
     \item \textbf{Test Frontend Vitest:} Collaudo del rendering della shell e delle viste catalogo (\texttt{BuildingsPage.test.tsx}, \texttt{InterventionsPage.test.tsx}, \texttt{MapPage.test.tsx}).
 \end{itemize}
 
@@ -234,9 +232,9 @@ La struttura delle classi del modello di dominio introdotta nello Sprint 1 è de
 \subsection{Sprint 2: Core di Ottimizzazione Esatta CP-SAT, Vincoli e Spiegazioni}
 
 \subsubsection{Obiettivo dello Sprint e User Story Affrontate}
-Lo Sprint 2 ha realizzato il nucleo matematico ed euristico di TEPO, introducendo il solutore esatto di programmazione a vincoli, la gestione dei vincoli logici booleani e il generatore di spiegazioni deterministiche:
+Lo Sprint 2 ha realizzato il nucleo matematico esatto di TEPO, introducendo il solutore di programmazione a vincoli, la gestione dei vincoli logici booleani e il generatore di spiegazioni deterministiche:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
-    \item \textbf{US-03 (Configurazione Guidata Scenario):} Creazione guidata dello scenario con assegnazione del budget, scelta dell'obiettivo prioritario e applicazione di vincoli tecnici (incompatibilità tra interventi, prerequisiti tecnologici e numero massimo di interventi per tipologia).
+    \item \textbf{US-03 (Configurazione Guidata Scenario):} Creazione guidata dello scenario con assegnazione del budget, scelta dell'obiettivo prioritario e applicazione di vincoli tecnici (incompatibilità tra interventi, prerequisiti tecnologici e numero massimo complessivo di interventi selezionati).
     \item \textbf{US-04 (Risoluzione Portafoglio Ottimo con OR-Tools CP-SAT):} Calcolo deterministico della combinazione ottima di interventi mediante programmazione matematica esatta con tie-break canonico a 4 passi.
     \item \textbf{US-05 (Motore di Spiegazione Deterministico):} Produzione di motivazioni formalizzate per ogni intervento (incluso o escluso), evidenziando barriere locali di budget o incompatibilità con gli interventi selezionati.
     \item \textbf{US-14 (Audit Trail e Hash Canonico del Problema):} Calcolo dell'hash SHA-256 canonico dello scenario e registrazione persistente dell'esecuzione dell'ottimizzazione per futura ricostruibilità amministrativa.
@@ -244,7 +242,7 @@ Lo Sprint 2 ha realizzato il nucleo matematico ed euristico di TEPO, introducend
 
 \subsubsection{Piano di Implementazione Tecnico}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Database:} Creazione della migrazione Flyway \texttt{V2\_\_optimization\_runs.sql}, introducendo la tabella \texttt{optimization\_runs} per memorizzare le soluzioni ottime, il problem hash crittografico, i reason code e i tempi di computazione.
+    \item \textbf{Database:} Creazione della migrazione Flyway \texttt{V2\_\_optimization\_runs.sql}, introducendo la tabella \texttt{optimization\_runs} per memorizzare l'esito dell'ottimizzazione, il problem hash crittografico, le selezioni e le esclusioni, le spiegazioni e il timestamp di esecuzione.
     \item \textbf{Backend:} Integrazione dei binari nativi Google OR-Tools 9.11 tramite JNI. Implementazione del solutore esatto \texttt{OrToolsSolver} che traduce il problema in variabili decisionali binarie $x_i \in \{0, 1\}$. Implementazione della procedura di tie-break a 4 passi:
     \begin{enumerate}[label=\alph*), itemsep=0.1em]
         \item Massimizzazione dell'obiettivo primario $Z_1 = \sum_{i} w_i x_i$ con vincolo $\sum_i c_i x_i \le B$;
@@ -305,7 +303,7 @@ La Figura~\ref{fig:cmp_sprint2} illustra l'integrazione del motore di ottimizzaz
 
         % Connectors - Zero crossing
         \draw[arrow] (views2) -- (api2);
-        \draw[arrow] (api2.south) |- (ctrl2.east);
+        \draw[arrow] (api2.east) -- (4.6, 0) -- (4.6, -1.18) -- (-1.6, -1.18) -- (ctrl2.north);
         \draw[arrow] (ctrl2) -- (serv2);
 
         \draw[arrow] (serv2.south) -| (hasher.north);
@@ -388,15 +386,15 @@ Il raffinamento del Class Diagram con l'introduzione delle strutture matematiche
 \subsubsection{Test Effettuati ed Evidenze di Collaudo}
 Lo Sprint 2 è stato convalidato da una vasta suite di test algoritmici mirati:
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Test di Parità Solutore (\texttt{SolverParityTest}, \texttt{SolverRandomizedParityTest}):} Verifica comparativa tra \texttt{OrToolsSolver} e un risolutore esaustivo brute-force (\texttt{BruteForceSolver}) su 100 istanze generate casualmente. L'uguaglianza rigorosa della funzione obiettivo e delle selezioni ha raggiunto il 100\% di conformità.
-    \item \textbf{Test di Confronto Baseline Greedy (\texttt{GreedyBaselineComparisonTest}):} Dimostrazione analitica della superiorità del solver esatto rispetto all'algoritmo ingoloso euristico, con scarti fino al 18\% su istanze con vincoli di incompatibilità.
-    \item \textbf{Test di Regressione Tie-Break (\texttt{OrToolsSolverRegressionTest}):} Verifica dell'indipendenza dell'output rispetto alla permutazione dell'ordine dei dati di input.
-    \item \textbf{Test di Spiegazione (\texttt{ExplanationReasonCodeTest}):} Validazione dell'assegnazione corretta dei codici di esclusione (\texttt{EXCLUDED\_BUDGET\_BARRIER}, \texttt{EXCLUDED\_INCOMPATIBILITY}, ecc.).
+    \item \textbf{Test di Parità Solutore (\texttt{SolverParityTest}, \texttt{SolverRandomizedParityTest}):} Verifica comparativa tra \texttt{OrToolsSolver} e un risolutore esaustivo brute-force (\texttt{BruteForceSolver}) su 50 problemi generati casualmente, ciascuno risolto per i tre obiettivi (150 esecuzioni). L'uguaglianza rigorosa di stato, selezione, funzione obiettivo e metriche derivate è verificata su tutte le esecuzioni.
+    \item \textbf{Test di Confronto Baseline Greedy (\texttt{GreedyBaselineComparisonTest}):} Confronto con un'euristica greedy a passata singola: il solver non è mai peggiore sulle istanze casuali, lo batte su almeno un'istanza e sul controesempio classico dello zaino raggiunge 16 contro 10 (gap 60\%).
+    \item \textbf{Test di Regressione Tie-Break (\texttt{OrToolsSolverRegressionTest}):} Verifica del determinismo tra esecuzioni e della preferenza lessicografica sugli identificativi; la stabilità dell'hash canonico rispetto al riordino di opzioni e vincoli è coperta da \texttt{SolverEdgeCaseTest}.
+    \item \textbf{Test di Spiegazione (\texttt{ExplanationReasonCodeTest}):} Validazione dell'assegnazione dei codici di esclusione e selezione (\texttt{ESCLUSO\_ESPLICITO}, \texttt{ESCLUSO\_INCOMPATIBILITA}, \texttt{ESCLUSO\_PREREQUISITO}, \texttt{ESCLUSO\_BUDGET\_TOTALE}, \texttt{ESCLUSO\_MAX\_NUMBER}, \texttt{ESCLUSO\_BUDGET\_RESIDUO}, \texttt{ESCLUSO\_NON\_OTTIMALE}, \texttt{SELEZIONATO}, \texttt{SELEZIONATO\_PREREQUISITO}).
 \end{itemize}
 
 \subsubsection{Retrospettiva dello Sprint 2}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Cosa ha funzionato:} Le prestazioni di Google OR-Tools si sono rivelate straordinarie: problemi a 300 variabili binarie con vincoli logici multipli vengono risolti all'ottimo globale in meno di 150 millisecondi.
+    \item \textbf{Cosa ha funzionato:} Le prestazioni di Google OR-Tools sono state adeguate al caso d'uso: problemi a 300 variabili binarie con vincoli logici multipli vengono risolti all'ottimo globale; i tempi di risoluzione sono registrati nei log applicativi, ma il repository non include un benchmark automatico.
     \item \textbf{Criticità riscontrate:} La procedura di spareggio lessicografico necessitava della ricostruzione atomica del modello CP-SAT ad ogni fissaggio di variabile binaria per evitare lo stallo dei vincoli interni di OR-Tools.
     \item \textbf{Azioni di miglioramento per lo sprint successivo:} Fornire un supporto strutturato al confronto visuale affiancato di scenari per consentire ai decisori di valutare l'impatto di variazioni di budget.
 \end{itemize}
@@ -411,12 +409,12 @@ Lo Sprint 3 ha introdotto gli strumenti decisionali di livello avanzato per l'es
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item \textbf{US-06 (Confronto Scenari What-If A/B):} Memorizzazione di due configurazioni decisionali distinte in slot di sessione denominati ``Slot A'' e ``Slot B'', con analisi differenziale affiancata e calcolo automatico dei delta ($\Delta = \text{B} - \text{A}$) su spesa, risparmio kWh, risparmio economico ed emissioni di CO\textsubscript{2}.
     \item \textbf{US-07 (Analisi di Sensibilità sul Budget):} Esecuzione di uno sweep parametrico deterministico variando il budget lungo una griglia uniforme configurabile da 3 a 51 punti, classificando gli interventi in \emph{stabili} (sempre inclusi o sempre esclusi) oppure \emph{instabili/oscillanti}.
-    \item \textbf{US-10 (Importazione Guidata Dati da CSV):} Procedura di caricamento in tre fasi (upload e parsing tollerante, validazione a secco atomica con rilevazione errori e commit transazionale).
+    \item \textbf{US-10 (Importazione Guidata Dati da CSV):} Procedura di caricamento con anteprima e conferma: parsing e validazione per riga, quindi commit delle sole righe valide, con report dettagliato degli scarti.
 \end{itemize}
 
 \subsubsection{Piano di Implementazione Tecnico}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Backend:} Implementazione del servizio \texttt{SensitivityService} per l'orchestrazione dello sweep lineare sul budget con invocazione sequenziale del solver e generazione delle matrici di frequenza di inclusione. Sviluppo del modulo \texttt{ImportController} dotato di parser CSV tollerante (gestione automatica di separatori virgola/punto e virgola, apici e codifiche UTF-8/ISO-8859) e meccanismo di rollback completo in caso di violazione dell'integrità referenziale.
+    \item \textbf{Backend:} Implementazione del servizio \texttt{SensitivityService} per l'orchestrazione dello sweep lineare sul budget con invocazione sequenziale del solver e generazione delle matrici di frequenza di inclusione. Sviluppo del modulo \texttt{ImportController} con parser CSV basato su Apache Commons CSV (delimitatore virgola, supporto agli apici e alle righe vuote) e validazione per riga; il commit salva le sole righe valide e restituisce il dettaglio degli scarti. L'import riguarda esclusivamente gli edifici e non applica una transazione atomica né vincoli referenziali tra entità.
     \item \textbf{Frontend:} Sviluppo dello store client di sessione \texttt{scenarioStore.ts} in LocalStorage; creazione delle viste operative \texttt{ComparePage.tsx} (tabelle comparative con delta cromatici), \texttt{SensitivityPage.tsx} (grafici SVG nativi per curve di efficienza e heatmap di stabilità) e \texttt{ImportPage.tsx} (wizard con anteprima errori riga per riga e statistiche di caricamento).
 \end{itemize}
 
@@ -459,8 +457,8 @@ La Figura~\ref{fig:cmp_sprint3} illustra l'inclusione dei sottosistemi di sensib
 
 \subsubsection{Test Effettuati ed Evidenze di Collaudo}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Test Sweep di Sensibilità (\texttt{SensitivityServiceTest}):} Verifica della correttezza della griglia di campionamento (punti equidistanti tra budget minimo e massimo), monotonicità non decrescente del valore obiettivo e corretta ripartizione degli interventi in categorie di stabilità.
-    \item \textbf{Test Importazione CSV (\texttt{ImportControllerTest}):} Collaudo della validazione atomica: rigetto di file con colonne mancanti, righe con identificativi duplicati o chiavi esterne inesistenti senza alcuna persistenza sul database; accettazione e caricamento con rollback opzionale tramite l'endpoint \texttt{/api/import/reset-demo}.
+    \item \textbf{Test Sweep di Sensibilità (\texttt{SensitivityServiceTest}):} Verifica della correttezza della griglia di campionamento (punti equidistanti tra budget minimo e massimo), della monotonicità del budget, del determinismo e della corretta ripartizione degli interventi in categorie di stabilità disgiunte e coprenti.
+    \item \textbf{Test Importazione CSV (\texttt{ImportControllerTest}):} Collaudo della validazione per riga: rigetto di file con colonne mancanti, righe con superficie non numerica o non positiva, identificativi duplicati; verifica del commit parziale, che salva solo le righe valide e riporta gli scarti con il relativo dettaglio.
     \item \textbf{Test Frontend Vitest:} Verifica dell'interazione nelle pagine \texttt{ComparePage.test.tsx}, \texttt{SensitivityPage.test.tsx} e \texttt{ImportPage.test.tsx}.
 \end{itemize}
 
@@ -481,15 +479,15 @@ L'ultimo sprint ha integrato il modulo di intelligenza artificiale opzionale sec
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item \textbf{US-11 (Assistente AI Human-in-the-Loop):} Modulo di interpretazione delle richieste in linguaggio naturale dell'operatore tecnico (es. ``Massimizza il risparmio per le scuole con un budget di 500.000 euro'') per proporre parametri di scenario strutturati senza alcuna scrittura diretta sui dati.
     \item \textbf{US-12 (Fallback Rule-Based Locale Deterministico):} Meccanismo di failover trasparente che, in assenza di connessione o in mancanza di chiavi API per il provider LLM esterno, elabora la richiesta mediante un motore a regole euristico locale, segnalando lo stato all'utente.
-    \item \textbf{US-13 (Accessibilità WCAG 2.1 AA e Doppio Registro Visivo):} Pieno supporto per ipovedenti, contrasto elevato, navigabilità integrale da tastiera e supporto a due temi operativi (\emph{Relazione} per lettura/proiezione diurna e \emph{Sala Operativa} per sessioni analitiche prolungate).
+    \item \textbf{US-13 (Accessibilità e Doppio Registro Visivo):} Supporto a due temi operativi (\emph{Relazione} per lettura/proiezione diurna e \emph{Sala Operativa} per sessioni analitiche prolungate), skip-link, focus visibile da tastiera, rispetto di \texttt{prefers-reduced-motion} e regioni \texttt{aria-live} per gli aggiornamenti dinamici; l'adesione formale a WCAG 2.1 AA non è certificata nel repository.
     \item \textbf{US-15 (Esportazione e Stampa della Relazione Tecnica):} Foglio di stile CSS per la stampa che consente di generare un report documentale pulito e stampabile degli esiti decisionali.
 \end{itemize}
 
 \subsubsection{Piano di Implementazione Tecnico}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Backend:} Implementazione dell'interfaccia \texttt{AiAssistant} e delle due classi concrete \texttt{LlmAiAssistant} (integrazione modello linguistico esterno con formattazione JSON controllata) e \texttt{RuleBasedAiAssistant} (motore deterministico basato su espressioni regolari e corrispondenza tassonomica). Implementazione di \texttt{AiController} per esporre lo stato operativo (\texttt{/api/ai/status}) e la generazione delle proposte (\texttt{/api/ai/propose-scenario}). Sviluppo del componente \texttt{DatabaseUrlEnvironmentPostProcessor} per la risoluzione trasparente delle variabili di connessione del cloud provider Render.
+    \item \textbf{Backend:} Implementazione dell'interfaccia \texttt{AiAssistant} e delle due classi concrete \texttt{LlmAiAssistant} (integrazione modello linguistico esterno con formattazione JSON controllata) e \texttt{RuleBasedAiAssistant} (motore deterministico basato su espressioni regolari e corrispondenza tassonomica). Implementazione di \texttt{AiController} per esporre lo stato operativo (\texttt{/api/ai/status}) e la generazione delle proposte (\texttt{/api/ai/propose}). Sviluppo del componente \texttt{DatabaseUrlEnvironmentPostProcessor} per la risoluzione trasparente delle variabili di connessione del cloud provider Render.
     \item \textbf{Frontend:} Realizzazione del pannello estensibile \texttt{AiAssistantPanel.tsx} nello Scenario Builder; introduzione della tavolozza comandi rapida \texttt{CommandPalette.tsx} (\texttt{Ctrl+K}); ottimizzazione del bundle statico per Nginx e stili di stampa (@media print).
-    \item \textbf{Deployment \& Cloud:} Configurazione del blueprint Infrastructure-as-Code \texttt{render.yaml}, validazione dei container multi-stage Docker e collaudo dell'ambiente pubblico su \url{https://tepo.onrender.com}.
+    \item \textbf{Deployment \& Cloud:} Configurazione del blueprint Infrastructure-as-Code \texttt{render.yaml}, validazione dei container multi-stage Docker e ambiente pubblico configurato su \url{https://tepo.onrender.com}.
 \end{itemize}
 
 \subsubsection{Evoluzione Architetturale dello Sprint 4}
@@ -550,13 +548,14 @@ La Figura~\ref{fig:cmp_sprint4} illustra l'architettura integrata completata del
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
     \item \textbf{Test Assistente AI (\texttt{LlmAiAssistantTest}, \texttt{RuleBasedAiAssistantTest}):} Verifica della resilienza del fallback rule-based a fronte di timeout del provider esterno o chiavi non configurate; conformità dello schema JSON restituito con i vincoli di dominio.
     \item \textbf{Test di Configurazione Cloud (\texttt{DatabaseUrlEnvironmentPostProcessorTest}):} Verifica della corretta traduzione dell'URI standard `postgres://` fornito da Render nella stringa JDBC conforme `jdbc:postgresql://` con disattivazione forzata di credenziali concorrenti.
-    \item \textbf{Collaudo di Accessibilità WCAG 2.1 AA:} Verifica dei rapporti di contrasto cromatico ($> 4.5:1$ per testo normale, $> 3:1$ per componenti grafici) sia nel tema Relazione che nel tema Sala Operativa.
-    \item \textbf{Collaudo Live in Cloud:} Esecuzione end-to-end dello scenario di test sull'istanza di produzione ospitata su Render con superamento di tutti i controlli di salute (\texttt{healthcheck} HTTP 200 su \texttt{/api/scenarios/ping}).
+    \item \textbf{Verifica di Accessibilità:} Controllo a livello di codice di skip-link, focus visibile, riduzione del movimento e leggibilità dei due temi; non è stato prodotto un audit formale WCAG 2.1 AA né una misurazione strumentale dei rapporti di contrasto.
+    \item \textbf{Verifica di Deployment:} Il percorso di healthcheck configurato è \texttt{/api/scenarios/ping} e il relativo test applicativo verifica HTTP 200; non è documentato nel repository un collaudo end-to-end sull'istanza Render.
 \end{itemize}
 
+\enlargethispage{2\baselineskip}
 \subsubsection{Retrospettiva dello Sprint 4}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
     \item \textbf{Cosa ha funzionato:} La separazione netta tra LLM esterno e fallback a regole ha eliminato ogni punto singolo di fallimento, consentendo al sistema di operare fluidamente anche in totale assenza di connettività internet.
-    \item \textbf{Criticità riscontrate:} La modalità free-tier di Render pone il servizio in stato di sospensione dopo 15 minuti di inattività, provocando un avvio a freddo (cold start) di circa 30-45 secondi alla prima richiesta; la situazione è stata documentata nel manuale utente.
-    \item \textbf{Sintesi del rilascio finale:} Il team ha completato con successo il 100\% delle User Story pianificate (87 Story Points totali), raggiungendo una copertura di test automatici completa e rilasciando un prodotto stabile, verificabile e pienamente conforme alle specifiche.
+    \item \textbf{Criticità riscontrate:} La modalità free-tier di Render può porre il servizio in stato di sospensione dopo un periodo di inattività, provocando un avvio a freddo alla prima richiesta; il comportamento va verificato sull'istanza effettiva e non è quantificato nel repository.
+    \item \textbf{Sintesi del rilascio finale:} Il team ha completato il 100\% delle User Story pianificate (87 Story Points totali) e ha predisposto una suite di test automatici ampia (125 test backend e 69 frontend); non è disponibile un report di copertura; la conformità alle specifiche resta verificabile solo per le parti coperte da test e revisione.
 \end{itemize}
