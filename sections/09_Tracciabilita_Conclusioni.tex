@@ -1,15 +1,29 @@
-\section{Tracciabilità dei Requisiti e Conclusioni}
+﻿\section{Tracciabilità dei Requisiti e Conclusioni}
 \label{sec:tracciabilita_conclusioni}
 
 \subsection{Matrice di Tracciabilità dei Requisiti (D1 vs D2)}
 A coronamento del processo di ingegneria del software orientato alle specifiche, la Tabella~\ref{tab:matrice_tracciabilita_finale} documenta la chiusura del cerchio di tracciabilità: ogni singolo Requisito Funzionale (RF) e Requisito Non Funzionale (RNF) stabilito nel documento D1 trova una precisa corrispondenza nella User Story di riferimento, nell'epica di sviluppo, nel modulo software implementato, nell'endpoint REST esposto e nella relativa suite di test automatizzati.
 
-\begin{landscape}
+\clearpage
+\pdfpagewidth=297mm
+\pdfpageheight=210mm
+\paperwidth=297mm
+\paperheight=210mm
+\newgeometry{margin=2.5cm,headheight=24.5pt}
+\setlength{\paperwidth}{297mm}
+\setlength{\paperheight}{210mm}
+\setlength{\textwidth}{247mm}
+\setlength{\textheight}{160mm}
+\setlength{\linewidth}{\textwidth}
+\setlength{\hsize}{\textwidth}
+\setlength{\columnwidth}{\textwidth}
+\setlength{\headwidth}{\textwidth}
+\setlength{\footskip}{1.2cm}
 \begingroup
 \footnotesize
 \setlength{\tabcolsep}{3.0pt}
 \renewcommand{\arraystretch}{1.02}
-\begin{longtable}{@{} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{1.2cm} >{\centering\arraybackslash}p{1.1cm} >{\RaggedRight\arraybackslash}p{5.4cm} >{\RaggedRight\arraybackslash}p{6.0cm} >{\RaggedRight\arraybackslash}p{6.6cm} >{\centering\arraybackslash}p{1.3cm} @{}}
+\begin{longtable}{@{} >{\centering\arraybackslash}p{1.7cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.1cm} >{\RaggedRight\arraybackslash}p{5.0cm} >{\RaggedRight\arraybackslash}p{5.65cm} >{\RaggedRight\arraybackslash}p{5.85cm} >{\centering\arraybackslash}p{1.9cm} @{}}
 \caption{Matrice di tracciabilità end-to-end tra requisiti di D1 e realizzazione in D2.} \label{tab:matrice_tracciabilita_finale} \\
 \toprule
 \textbf{\makecell{Requisito\\D1}} & \textbf{\makecell{User\\Story}} & \textbf{Epica} & \textbf{\makecell[l]{Modulo / Componente\\Java / TypeScript}} & \textbf{\makecell[l]{Endpoint REST\\o Canale Operativo}} & \textbf{\makecell[l]{Suite di Test\\Automatizzati}} & \textbf{\makecell{Copertura\\/ Stato}} \\
@@ -21,33 +35,34 @@ A coronamento del processo di ingegneria del software orientato alle specifiche,
 \textbf{\makecell{Requisito\\D1}} & \textbf{\makecell{User\\Story}} & \textbf{Epica} & \textbf{\makecell[l]{Modulo / Componente\\Java / TypeScript}} & \textbf{\makecell[l]{Endpoint REST\\o Canale Operativo}} & \textbf{\makecell[l]{Suite di Test\\Automatizzati}} & \textbf{\makecell{Copertura\\/ Stato}} \\
 \midrule
 \endhead
-\midrule
-\multicolumn{7}{r}{\emph{Continua nella pagina successiva...}} \\
 \bottomrule
 \endfoot
 \bottomrule
 \endlastfoot
 
-RF-01 & US-01 & EP-01 & \texttt{BuildingController}, \texttt{BuildingsPage} & \texttt{GET /api/buildings} & \texttt{BuildingsPage.test.tsx} & 100\% \\
-RF-02 & US-02 & EP-01 & \texttt{InterventionController}, \allowbreak\texttt{InterventionsPage} & \texttt{GET /api/interventions} & \texttt{InterventionsPage.test.tsx} & 100\% \\
+RF-01 & US-01,09 & EP-01 & \texttt{BuildingController}, \texttt{BuildingsPage} & \texttt{GET /api/buildings} & \texttt{BuildingsPage.test.tsx} & 100\% \\
+RF-02 & US-02,09 & EP-01 & \texttt{InterventionController}, \allowbreak\texttt{InterventionsPage} & \texttt{GET /api/interventions} & \texttt{InterventionsPage.test.tsx} & 100\% \\
 RF-03 & US-03 & EP-02 & \texttt{ScenarioController}, \texttt{ScenarioBuilder} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioBuilder.test.tsx} & 100\% \\
 RF-04 & US-03 & EP-02 & \texttt{ScenarioConstraint}, \texttt{ScenarioBuilder} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioControllerTest.java} & 100\% \\
 RF-05 & US-04 & EP-03 & \texttt{OrToolsSolver}, \texttt{OptimizationService} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{OrToolsSolverTest.java} & 100\% \\
 RF-06 & US-05 & EP-03 & \texttt{ExplanationService}, \texttt{ResultPage} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ExplanationReasonCodeTest.java} & 100\% \\
-RF-07 & US-14 & EP-03 & \texttt{ProblemHasher}, \texttt{AuditController} & \texttt{GET /api/scenarios/runs/\{id\}} & \texttt{SolverParityTest.java} & 100\% \\
+RF-07 & US-14 & EP-03 & \texttt{ProblemHasher}, \texttt{AuditController} & \texttt{GET /api/runs/\{id\}} & \texttt{SolverParityTest.java} & 100\% \\
 RF-08 & US-08 & EP-01 & \texttt{MapController}, \texttt{MapPage} (Leaflet) & \texttt{GET /api/map/buildings} & \texttt{MapPage.test.tsx} & 100\% \\
 RF-09 & US-06 & EP-04 & \texttt{scenarioStore.ts}, \texttt{ComparePage} & Client-side State Store & \texttt{ComparePage.test.tsx} & 100\% \\
-RF-10 & US-07 & EP-04 & \texttt{SensitivityService}, \texttt{SensitivityPage} & \texttt{POST /api/sensitivity/sweep} & \texttt{SensitivityServiceTest.java} & 100\% \\
-RF-11 & US-11,12 & EP-05 & \texttt{AiController}, \texttt{AiAssistantPanel} & \texttt{POST /api/ai/propose-scenario} & \texttt{LlmAiAssistantTest.java} & 100\% \\
-RF-12 & US-10 & EP-05 & \texttt{ImportController}, \texttt{ImportPage} & \texttt{POST /api/import/validate} & \texttt{ImportControllerTest.java} & 100\% \\
+RF-10 & US-07 & EP-04 & \texttt{SensitivityService}, \texttt{SensitivityPage} & \texttt{POST /api/sensitivity/}\newline\texttt{\{scenarioId\}/budget} & \texttt{SensitivityServiceTest.java} & 100\% \\
+RF-11 & US-11,12 & EP-05 & \texttt{AiController}, \texttt{AiAssistantPanel} & \texttt{POST /api/ai/propose} & \texttt{LlmAiAssistantTest.java} & 100\% \\
+RF-12 & US-10 & EP-05 & \texttt{ImportController}, \texttt{ImportPage} & \texttt{POST /api/imports/\allowbreak buildings/validate} & \texttt{ImportControllerTest.java} & 100\% \\
 \midrule
-RNF-01 & US-13 & TR-01 & Token CSS Civico, \texttt{ThemeToggle} & Client-side CSS Variables & \texttt{shell.test.tsx} & 100\% \\
-RNF-02 & US-15 & TR-02 & Foglio Stampa CSS (\texttt{@media print}) & Client-side Print Engine & \texttt{foundation.test.ts} & 100\% \\
-RNF-03 & US-04 & TR-03 & \texttt{OrToolsSolver} (Thread-Safe JNI) & \texttt{POST /api/scenarios/*/optimize} & \texttt{SolverRandomizedParityTest.java} & 100\% \\
-RNF-04 & US-14 & TR-04 & \texttt{OptimizationRunRepository} \allowbreak(PostgreSQL) & \texttt{GET /api/scenarios/runs/*} & \texttt{DatabaseUrlTest.java} & 100\% \\
+RNF-01 & US-13 & EP-01 & Token CSS Civico, \texttt{ThemeToggle} & Client-side CSS Variables & \texttt{shell.test.tsx} & 100\% \\
+RNF-02 & US-15 & EP-04 & Foglio Stampa CSS (\texttt{@media print}) & Client-side Print Engine & \texttt{ResultPage.test.tsx} & 100\% \\
+RNF-03 & US-04 & EP-03 & \texttt{OrToolsSolver} (Thread-Safe JNI) & \texttt{POST /api/scenarios/*/optimize} & \texttt{SolverRandomizedParityTest.java} & 100\% \\
+RNF-04 & US-14 & EP-03 & \texttt{OptimizationRunRepository} \allowbreak(PostgreSQL) & \texttt{GET /api/runs/*} & \texttt{DatabaseUrlTest.java} & 100\% \\
 \end{longtable}
+\vbox to 0pt{\vss\noindent\hbox to \textwidth{\hfill\smash{\raisebox{-1.2cm}{\small\thepage}}\hfill}\vss}
 \endgroup
-\end{landscape}
+\restoregeometry
+\pdfpagewidth=210mm
+\pdfpageheight=297mm
 
 \subsection{Analisi delle Variazioni e Raffinamenti Rispetto alla Baseline}
 Nel corso dello sviluppo incrementale, il confronto continuo con i vincoli tecnologici e con gli scenari d'uso reali ha portato all'introduzione di alcuni perfezionamenti ingegneristici rispetto alla bozza iniziale delineata nel D1:
@@ -70,7 +85,7 @@ Il progetto \textbf{TEPO} ha dimostrato la piena fattibilità e l'elevata effica
 L'adozione dello \emph{Specification-Driven Development} ha consentito al team di:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item Mantenere un allineamento rigoroso tra i requisiti espressi dall'Amministrazione di Trento e il codice sorgente distribuito in cloud;
-    \item Garantire la massima qualità del software attraverso una copertura esaustiva di 119 test automatici per il backend e 69 test per il frontend, certificati ad ogni iterazione dalla pipeline di Continuous Integration;
+    \item Garantire la massima qualità del software attraverso una copertura esaustiva di 125 test automatici per il backend e 69 test per il frontend, certificati ad ogni iterazione dalla pipeline di Continuous Integration;
     \item Offrire una soluzione decisionale sobria, trasparente, accessibile e deterministica fondata sul principio cardine: \emph{``L'AI propone, l'utente confronta, il Comune decide''}.
 \end{itemize}
 
