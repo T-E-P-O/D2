@@ -59,7 +59,11 @@
   showstringspaces=false,
   captionpos=b,
   columns=fullflexible,
-  keepspaces=true
+  keepspaces=true,
+  extendedchars=true,
+  literate=
+    {à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+    {À}{{\`A}}1 {È}{{\`E}}1 {É}{{\'E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
 }
 
 % --- Formato delle sezioni ---
@@ -210,14 +214,14 @@
 
 \newpage
 
-\include{sections/01_Introduzione_Architettura}
-\include{sections/02_Repository_Pipeline}
+\input{sections/01_Introduzione_Architettura}
+\input{sections/02_Repository_Pipeline}
 \include{sections/03_Epiche_ProductBacklog}
 \include{sections/04_Processo_Sviluppo_Sprint}
 \include{sections/05_Architettura_Diagrammi_Finali}
 \include{sections/06_Specifiche_Web_API}
 \include{sections/07_Frontend_UX}
-\include{sections/08_Deployment_Esercizio}
-\include{sections/09_Tracciabilita_Conclusioni}
+\input{sections/08_Deployment_Esercizio}
+\input{sections/09_Tracciabilita_Conclusioni}
 
 \end{document}
