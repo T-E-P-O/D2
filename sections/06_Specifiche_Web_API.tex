@@ -10,32 +10,32 @@ Le Web API di TEPO costituiscono il contratto formale di interscambio tra il cli
 \subsubsection{Convenzioni sui Metodi HTTP e Risorse}
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item \textbf{URI Semantici:} Le risorse sono identificate da sostantivi al plurale (es. \texttt{/api/buildings}, \texttt{/api/interventions}), con nidificazione logica per operazioni subordinate (es. \texttt{/api/scenarios/\{id\}/optimize}).
-    \item \textbf{Metodo \texttt{GET}:} Utilizzato esclusivamente per operazioni di lettura prive di effetti collaterali (idempotenti e sicure). Supporta parametri di query per filtri e paginazione.
+    \item \textbf{Metodo \texttt{GET}:} Utilizzato esclusivamente per operazioni di lettura prive di effetti collaterali (idempotenti e sicure). Dove previsto, supporta parametri di query per filtri specifici (es. \texttt{buildingId} per gli interventi).
     \item \textbf{Metodo \texttt{POST}:} Utilizzato per l'innesco di computazioni complesse (ottimizzazioni, sweep di sensibilità, elaborazione prompt AI) e per l'ingestione di flussi di dati (validazione e commit CSV).
 \end{itemize}
 
 \subsubsection{Codici di Stato HTTP Utilizzati}
-Il sistema adotta i codici di stato standard del protocollo HTTP:
+Il sistema adotta i seguenti codici di stato del protocollo HTTP:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.15em]
     \item \textbf{\texttt{200 OK}:} Richiesta elaborata con successo; payload JSON restituito nel corpo della risposta.
-    \item \textbf{\texttt{201 Created}:} Risorsa creata con successo (es. registrazione run di ottimizzazione o importazione completata).
-    \item \textbf{\texttt{400 Bad Request}:} Errore di validazione sintattica della richiesta o parametri non conformi allo schema.
-    \item \textbf{\texttt{404 Not Found}:} Identificativo risorsa inesistente (es. edificio o scenario non trovato).
-    \item \textbf{\texttt{422 Unprocessable Entity}:} Errore di validazione semantica di dominio (es. vincolo di incompatibilità circolare o file CSV con intestazioni incoerenti).
-    \item \textbf{\texttt{500 Internal Server Error}:} Anomalia imprevista intercettata e mascherata dal gestore eccezioni.
+    \item \textbf{\texttt{204 No Content}:} Operazione completata senza payload (es. eliminazione di un edificio).
+    \item \textbf{\texttt{400 Bad Request}:} Errore di validazione della richiesta o parametri non validi.
+    \item \textbf{\texttt{404 Not Found}:} Identificativo di risorsa inesistente; nel codice attuale è usato dal CRUD degli edifici. Per run o interventi mancanti il fallback è \texttt{500}.
+    \item \textbf{\texttt{500 Internal Server Error}:} Anomalia imprevista o eccezione non gestita; il corpo riporta il messaggio dell'eccezione (e, nel fallback \texttt{RuntimeException}, anche il nome della classe).
 \end{itemize}
 
-\subsubsection{Formato Uniforme degli Errori (\texttt{GlobalExceptionHandler})}
-Tutte le anomalie applicative vengono catturate centralmente dal componente \texttt{GlobalExceptionHandler}, che restituisce risposte uniformi conformi alla specifica RFC 7807 (\emph{Problem Details for HTTP APIs}):
-\begin{lstlisting}[caption={Struttura JSON standardizzata per la segnalazione degli errori.}]
+I codici \texttt{201 Created} e \texttt{422 Unprocessable Entity} non sono attualmente utilizzati.
+
+\subsubsection{Formato degli Errori Gestiti (\texttt{GlobalExceptionHandler})}
+Il componente \texttt{GlobalExceptionHandler} intercetta le eccezioni applicative di tipo \texttt{IllegalArgumentException}, \texttt{IllegalStateException} e \texttt{RuntimeException}, restituendo una mappa JSON uniforme. Il formato non è conforme a RFC 7807 e non include i campi \texttt{type}, \texttt{title}, \texttt{detail} o \texttt{instance}; la struttura effettiva è:
+\begin{lstlisting}[caption={Struttura JSON restituita dal gestore degli errori.}]
 {
   "timestamp": "2026-11-24T10:30:00.123Z",
   "status": 400,
-  "error": "Bad Request",
-  "message": "Il budget allocato (0 centesimi) deve essere un valore strettamente positivo.",
-  "path": "/api/scenarios/sc-01/optimize"
+  "message": "Budget non valido: 0"
 }
 \end{lstlisting}
+Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV gestisce inoltre alcuni errori con risposte \texttt{400} dedicate.
 
 \subsection{Elenco Dettagliato degli Endpoint API}
 
@@ -65,7 +65,7 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 \begin{lstlisting}
 {
   "budgetCents": 50000000,
-  "objective": "ENERGY_SAVING_KWH",
+  "objective": "ENERGY_SAVING",
   "candidateOptionIds": [
     "opt-bld-001-led", "opt-bld-001-hvac", "opt-bld-002-pv", "opt-bld-003-ins"
   ],
@@ -83,32 +83,38 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 \begin{lstlisting}
 {
   "runId": "run-f47ac10b-58cc-4372-a567-0e02b2c3d479",
-  "scenarioId": "scenario-scuole-centro",
-  "status": "OPTIMAL",
-  "optimalityProven": true,
-  "canonicalTieBreakCompleted": true,
-  "budgetCents": 50000000,
+  "problemHash": "8f4a13b29c5e6d7a1e0b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f",
+  "selectedOptionsId": ["opt-bld-002-pv", "opt-bld-003-ins"],
+  "excludedOptionsId": ["opt-bld-001-led", "opt-bld-001-hvac"],
   "totalInvestmentCents": 48500000,
   "remainingBudgetCents": 1500000,
   "objectiveValue": 128450,
-  "totalEnergySavingKwh": 128450.0,
-  "totalEconomicSavingEur": 34681.50,
-  "totalCo2ReductionKg": 44957.5,
-  "selectedOptionIds": ["opt-bld-002-pv", "opt-bld-003-ins"],
-  "excludedOptionIds": ["opt-bld-001-led", "opt-bld-001-hvac"],
-  "problemHash": "8f4a13b29c5e6d7a1e0b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f",
+  "totalEnergySavingScaled": 128450,
+  "totalEconomicSavingCents": 3468150,
+  "totalCo2ReductionScaled": 44957500,
+  "solverStatus": "OPTIMAL",
+  "optimalityProven": true,
+  "canonicalTieBreakCompleted": true,
   "explanations": [
     {
-      "optionId": "opt-bld-002-pv",
-      "status": "SELECTED",
-      "reasonCode": "INCLUDED_OPTIMAL_CONTRIBUTION",
-      "description": "Selezionato nel portafoglio ottimo per massimo contributo all'obiettivo primario."
+      "optionId": "opt-bld-001-led",
+      "reasonCode": "ESCLUSO_BUDGET_RESIDUO",
+      "message": "Non può essere aggiunta a questo piano senza modificare altre selezioni."
     },
     {
       "optionId": "opt-bld-001-hvac",
-      "status": "EXCLUDED",
-      "reasonCode": "EXCLUDED_BUDGET_BARRIER",
-      "description": "Escluso per barriera locale di budget residuo (costo 25.000,00 EUR > residuo 15.000,00 EUR)."
+      "reasonCode": "ESCLUSO_BUDGET_RESIDUO",
+      "message": "Non può essere aggiunta a questo piano senza modificare altre selezioni."
+    },
+    {
+      "optionId": "opt-bld-002-pv",
+      "reasonCode": "SELEZIONATO",
+      "message": "Selezionato perché contribuisce all'obiettivo scelto e rispetta budget e vincoli dello scenario."
+    },
+    {
+      "optionId": "opt-bld-003-ins",
+      "reasonCode": "SELEZIONATO",
+      "message": "Selezionato perché contribuisce all'obiettivo scelto e rispetta budget e vincoli dello scenario."
     }
   ]
 }
@@ -117,9 +123,15 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 
 \paragraph{3. Recupero Esecuzione da Audit Trail}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
-    \item \textbf{Metodo e URI:} \texttt{GET /api/scenarios/runs/\{runId\}}
-    \item \textbf{Descrizione:} Estrae dal database relazionale lo storico certificato di una run di ottimizzazione con relativo hash canonico e prospetto motivazionale.
-    \item \textbf{Risposta HTTP 200:} Medesimo schema DTO dell'endpoint di ottimizzazione.
+    \item \textbf{Metodo e URI:} \texttt{GET /api/runs/\{id\}} (e \texttt{GET /api/runs/scenario/\{scenarioId\}})
+    \item \textbf{Descrizione:} Restituisce la run memorizzata nel database per identificativo, con hash del problema, stato del solver, importi e campi JSON serializzati. La persistenza è best-effort: un errore di salvataggio viene registrato ma non propagato al chiamante.
+    \item \textbf{Risposta HTTP 200 (\texttt{OptimizationRun}):} Oggetto con i campi seguenti. L'endpoint \texttt{GET /api/runs/scenario/\{scenarioId\}} restituisce una lista di tali oggetti.
+    \begin{itemize}[leftmargin=1.2em, itemsep=0.05em]
+        \item identificativi e stato: \texttt{runId}, \texttt{scenarioId}, \texttt{problemHash}, \texttt{snapshotId}, \texttt{objective}, \texttt{solverStatus}, \texttt{optimalityProven}, \texttt{canonicalTieBreakCompleted};
+        \item importi: \texttt{budgetCents}, \texttt{totalInvestmentCents}, \texttt{remainingBudgetCents}, \texttt{objectiveValue}, \texttt{totalEnergySaving}, \texttt{totalEconomicSavingCents}, \texttt{totalCo2Reduction};
+        \item payload JSON: \texttt{selectedOptionsJson}, \texttt{excludedOptionsJson}, \texttt{explanationsJson};
+        \item timestamp: \texttt{createdAt}.
+    \end{itemize}
 \end{itemize}
 
 % -------------------------------------------------------------
@@ -129,48 +141,62 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 
 \paragraph{1. Esecuzione Sweep di Sensibilità sul Budget}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
-    \item \textbf{Metodo e URI:} \texttt{POST /api/sensitivity/sweep}
-    \item \textbf{Descrizione:} Esegue una sequenza di ottimizzazioni lungo una griglia uniforme di punti di budget (da 3 a 51 passi), restituendo la curva dei benefici e la classificazione di stabilità degli interventi.
-    \item \textbf{Corpo della Richiesta (\texttt{SensitivitySweepRequest}):}
+    \item \textbf{Metodo e URI:} \texttt{POST /api/sensitivity/\{scenarioId\}/budget}
+    \item \textbf{Descrizione:} Esegue una sequenza di ottimizzazioni lungo una griglia uniforme di punti di budget (da 3 a 51 punti), restituendo la curva dei benefici e la classificazione di stabilità degli interventi.
+    \item \textbf{Corpo della Richiesta (\texttt{SensitivityController.Request}):}
 \begin{lstlisting}
 {
-  "scenarioId": "scenario-sensibilita-01",
-  "objective": "ENERGY_SAVING_KWH",
-  "minBudgetCents": 20000000,
-  "maxBudgetCents": 80000000,
-  "steps": 5,
+  "baseBudgetCents": 50000000,
+  "objective": "ENERGY_SAVING",
   "candidateOptionIds": ["opt-01", "opt-02", "opt-03", "opt-04", "opt-05"],
-  "incompatibilities": [],
-  "prerequisites": []
+  "points": 3,
+  "minFactor": 0.5,
+  "maxFactor": 1.5
 }
 \end{lstlisting}
-    \item \textbf{Risposta HTTP 200 (\texttt{SensitivitySweepResult}):}
+    \item \textbf{Risposta HTTP 200 (\texttt{SensitivityService.Result}):}
 \begin{lstlisting}
 {
-  "scenarioId": "scenario-sensibilita-01",
-  "points": [
+  "objective": "ENERGY_SAVING",
+  "baseBudgetCents": 50000000,
+  "minBudgetCents": 25000000,
+  "maxBudgetCents": 75000000,
+  "points": 3,
+  "grid": [
     {
-      "stepIndex": 0,
-      "budgetCents": 20000000,
-      "investmentCents": 19200000,
+      "budgetCents": 25000000,
+      "solverStatus": "OPTIMAL",
+      "optimalityProven": true,
       "objectiveValue": 45200,
-      "selectedCount": 2,
-      "selectedOptionIds": ["opt-01", "opt-04"]
+      "totalInvestmentCents": 24000000,
+      "remainingBudgetCents": 1000000,
+      "numSelected": 2,
+      "selectedOptionsId": ["opt-01", "opt-04"]
     },
     {
-      "stepIndex": 4,
-      "budgetCents": 80000000,
-      "investmentCents": 76500000,
+      "budgetCents": 50000000,
+      "solverStatus": "OPTIMAL",
+      "optimalityProven": true,
+      "objectiveValue": 112000,
+      "totalInvestmentCents": 47000000,
+      "remainingBudgetCents": 3000000,
+      "numSelected": 3,
+      "selectedOptionsId": ["opt-01", "opt-02", "opt-04"]
+    },
+    {
+      "budgetCents": 75000000,
+      "solverStatus": "OPTIMAL",
+      "optimalityProven": true,
       "objectiveValue": 189400,
-      "selectedCount": 5,
-      "selectedOptionIds": ["opt-01", "opt-02", "opt-03", "opt-04", "opt-05"]
+      "totalInvestmentCents": 73000000,
+      "remainingBudgetCents": 2000000,
+      "numSelected": 5,
+      "selectedOptionsId": ["opt-01", "opt-02", "opt-03", "opt-04", "opt-05"]
     }
   ],
-  "stabilityReport": {
-    "alwaysSelected": ["opt-01"],
-    "neverSelected": [],
-    "oscillating": ["opt-02", "opt-03", "opt-04", "opt-05"]
-  }
+  "alwaysSelected": ["opt-01"],
+  "neverSelected": [],
+  "swing": ["opt-02", "opt-03", "opt-04", "opt-05"]
 }
 \end{lstlisting}
 \end{itemize}
@@ -183,9 +209,8 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 \paragraph{1. Elenco Edifici Comunali}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Metodo e URI:} \texttt{GET /api/buildings}
-    \item \textbf{Descrizione:} Restituisce la lista di tutti gli edifici con consumi nominali e provenienza del dato.
-    \item \textbf{Parametri Query (Opzionali):} \texttt{provenance} (String) --- Filtro per tipologia dato (\texttt{SYNTHETIC}, \texttt{OFFICIAL}, \texttt{MIXED}).
-    \item \textbf{Risposta HTTP 200 (Array di Building DTO):}
+    \item \textbf{Descrizione:} Restituisce la lista completa degli edifici, inclusi consumi e provenienza del dato.
+    \item \textbf{Risposta HTTP 200 (Array di \texttt{Building}):}
 \begin{lstlisting}
 [
   {
@@ -210,7 +235,8 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Metodo e URI:} \texttt{GET /api/interventions}
     \item \textbf{Descrizione:} Restituisce le opzioni tecnologiche di efficientamento per ciascun edificio.
-    \item \textbf{Risposta HTTP 200 (Array di InterventionOption DTO):}
+    \item \textbf{Parametri Query (Opzionali):} \texttt{buildingId} (String) --- Filtra le opzioni per edificio.
+    \item \textbf{Risposta HTTP 200 (Array di \texttt{InterventionOption}):}
 \begin{lstlisting}
 [
   {
@@ -234,17 +260,23 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 \paragraph{3. Dati Cartografici per Leaflet}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Metodo e URI:} \texttt{GET /api/map/buildings}
-    \item \textbf{Descrizione:} Endpoint compatto ottimizzato per il rendering dei marker e dei cluster geografici.
-    \item \textbf{Risposta HTTP 200:}
+    \item \textbf{Descrizione:} Restituisce la lista completa degli edifici per il rendering della mappa.
+    \item \textbf{Risposta HTTP 200 (Array di \texttt{Building}):}
 \begin{lstlisting}
 [
   {
     "id": "bld-001",
     "name": "Scuola Primaria Raffaello Sanzio",
+    "address": "Via Grazioli 1, 38122 Trento (TN)",
+    "municipality": "Trento",
     "latitude": 46.0682,
     "longitude": 11.1275,
-    "interventionsCount": 3,
-    "totalPotentialSavingKwh": 82000.0
+    "buildingType": "Scuola",
+    "surfaceM2": 3450.0,
+    "annualEnergyConsumptionKwh": 245000.0,
+    "annualEnergyCostEur": 66150.0,
+    "annualCo2Kg": 85750.0,
+    "provenance": "SYNTHETIC"
   }
 ]
 \end{lstlisting}
@@ -257,41 +289,37 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 
 \paragraph{1. Validazione Atomica a Secco (\texttt{Validate})}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
-    \item \textbf{Metodo e URI:} \texttt{POST /api/import/validate}
-    \item \textbf{Content-Type:} \texttt{multipart/form-data}
-    \item \textbf{Descrizione:} Analizza il file CSV senza modificare il database. Verifica la conformità dei tipi di dato e l'integrità referenziale.
-    \item \textbf{Risposta HTTP 200 (\texttt{ValidationReport}):}
+    \item \textbf{Metodo e URI:} \texttt{POST /api/imports/buildings/validate}
+    \item \textbf{Content-Type:} \texttt{application/json}
+    \item \textbf{Corpo della Richiesta (\texttt{CsvPayload}):} \texttt{\{"content": "..."\}}
+    \item \textbf{Descrizione:} Analizza il file CSV senza modificare il database. Verifica la presenza degli header e dei campi obbligatori, il formato numerico, il vincolo \texttt{surfaceM2 > 0} e l'assenza di ID già presenti; non verifica l'integrità referenziale.
+    \item \textbf{Risposta HTTP 200 (\texttt{ImportPreview}):}
 \begin{lstlisting}
 {
-  "valid": true,
-  "totalRows": 25,
-  "validRows": 25,
-  "errorRows": 0,
-  "errors": [],
-  "sampleRows": [
+  "valid": 1,
+  "invalid": 1,
+  "rows": [
     {
       "rowNumber": 2,
-      "buildingId": "bld-012",
-      "name": "Sostituzione Vetrate Termiche",
-      "costEur": 42000.0
+      "id": "bld-012",
+      "errors": []
+    },
+    {
+      "rowNumber": 3,
+      "id": "",
+      "errors": ["ID mancante"]
     }
   ]
 }
 \end{lstlisting}
 \end{itemize}
 
-\paragraph{2. Esecuzione Transazionale dell'Importazione (\texttt{Execute})}
+\paragraph{2. Esecuzione dell'Importazione (\texttt{Commit})}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
-    \item \textbf{Metodo e URI:} \texttt{POST /api/import/execute}
-    \item \textbf{Descrizione:} Salva atomicamente le righe validate all'interno di una transazione ACID.
-    \item \textbf{Risposta HTTP 200:} Riepilogo delle entità create e aggiornate.
-\end{itemize}
-
-\paragraph{3. Ripristino del Dataset Dimostrativo (\texttt{Reset-Demo})}
-\begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
-    \item \textbf{Metodo e URI:} \texttt{POST /api/import/reset-demo}
-    \item \textbf{Descrizione:} Ripristina lo stato iniziale con i 100 edifici e 300 interventi sintetici di fabbrica.
-    \item \textbf{Risposta HTTP 200:} \texttt{\{"status": "reset\_completed"\}}.
+    \item \textbf{Metodo e URI:} \texttt{POST /api/imports/buildings/commit}
+    \item \textbf{Corpo della Richiesta (\texttt{CsvPayload}):} \texttt{\{"content": "..."\}}
+    \item \textbf{Descrizione:} Rielabora il CSV e salva le righe valide; le righe invalide o con ID già esistente vengono scartate e i record esistenti non vengono aggiornati. L'operazione avviene riga per riga e non è racchiusa in una singola transazione ACID.
+    \item \textbf{Risposta HTTP 200:} Riepilogo di \texttt{inserted}, \texttt{skipped} e, se presenti, \texttt{skippedDetails}.
 \end{itemize}
 
 % -------------------------------------------------------------
@@ -301,29 +329,25 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 
 \paragraph{1. Proposta Parametri di Scenario}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
-    \item \textbf{Metodo e URI:} \texttt{POST /api/ai/propose-scenario}
-    \item \textbf{Descrizione:} Elabora un prompt testuale dell'operatore tecnico e restituisce una proposta strutturata di parametri. Non effettua scritture di stato.
+    \item \textbf{Metodo e URI:} \texttt{POST /api/ai/propose}
+    \item \textbf{Descrizione:} Elabora un prompt testuale dell'operatore tecnico e restituisce una proposta strutturata di parametri. Non effettua scritture di stato e richiede sempre revisione umana.
     \item \textbf{Corpo della Richiesta:}
 \begin{lstlisting}
 {
-  "prompt": "Voglio massimizzare il risparmio economico sulle scuole di Trento disponendo di 400.000 euro."
+  "text": "Voglio massimizzare il risparmio economico sulle scuole di Trento disponendo di 400.000 euro."
 }
 \end{lstlisting}
     \item \textbf{Risposta HTTP 200 (\texttt{ScenarioProposal}):}
 \begin{lstlisting}
 {
-  "interpretedObjective": "ECONOMIC_SAVING_EUR",
-  "suggestedBudgetCents": 40000000,
+  "budgetCents": 40000000,
+  "objective": "ECONOMIC_SAVING",
   "candidateOptionIds": ["opt-bld-001-pv", "opt-bld-001-led", "opt-bld-004-hvac"],
-  "suggestedConstraints": [
-    {
-      "type": "CATEGORY_LIMIT",
-      "category": "Illuminazione LED",
-      "maxAllowed": 5
-    }
-  ],
-  "reasoning": "Identificati 400.000 EUR di budget e obiettivo di risparmio economico. Filtrati edifici scolastici.",
-  "fallbackUsed": false
+  "explanation": "Proposta deterministica da testo: budget 40000000 cent, obiettivo ECONOMIC_SAVING",
+  "source": "RULE_BASED",
+  "missingInformation": [],
+  "warnings": [],
+  "requiresHumanReview": true
 }
 \end{lstlisting}
 \end{itemize}
@@ -332,12 +356,16 @@ Tutte le anomalie applicative vengono catturate centralmente dal componente \tex
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Metodo e URI:} \texttt{GET /api/ai/status}
     \item \textbf{Descrizione:} Notifica al client lo stato del modulo AI (se operante su LLM esterno o su motore deterministico locale).
-    \item \textbf{Risposta HTTP 200:}
+    \item \textbf{Risposta HTTP 200 (\texttt{AiStatusResponse}):}
 \begin{lstlisting}
 {
-  "provider": "LOCAL_RULE_BASED",
   "llmConfigured": false,
-  "fallbackAvailable": true
+  "activeProvider": "rule-based",
+  "notes": [
+    "Provider LLM non configurato: l'assistente usa un motore deterministico locale.",
+    "Le risposte sono generate da regole, non da un modello linguistico.",
+    "Per attivare l'LLM: profilo Spring 'llm' + variabile LLM_API_KEY."
+  ]
 }
 \end{lstlisting}
 \end{itemize}
