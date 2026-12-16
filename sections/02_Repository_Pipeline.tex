@@ -28,7 +28,7 @@ TEPO/
 |   |   |   `-- resources/
 |   |   |       |-- application.yaml  # Configurazione profili e timeout
 |   |   |       `-- db/migration/     # Migrazioni Flyway (V1, V2)
-|   |   `-- test/java/it/unitn/tepo/  # Suite test backend (125 test verdi)
+|   |   `-- test/java/it/unitn/tepo/  # Suite test backend (125 test, presenti su main)
 |   |-- Dockerfile                 # Immagine multi-stage backend (Maven + JRE 21)
 |   `-- pom.xml                    # Gestione dipendenze Maven e OR-Tools native
 |-- frontend/                      # Client Web SPA (React 18 + TypeScript + Vite)
@@ -39,7 +39,7 @@ TEPO/
 |   |   |-- pages/                 # 9 Viste operative (Dashboard, Mappa, ecc.)
 |   |   |-- services/              # Client API REST tipizzato e store sessione
 |   |   |-- styles/                # Token grafici del design system civico
-|   |   |-- test/                  # Suite test frontend Vitest (69 test verdi)
+|   |   |-- test/                  # Suite test frontend Vitest (69 test, rami test/*)
 |   |   |-- main.tsx               # Entry point e routing applicativo SPA
 |   |   `-- types.ts               # Contratti TypeScript condivisi
 |   |-- Dockerfile                 # Immagine multi-stage frontend (Vite + Nginx)
@@ -86,6 +86,8 @@ Esempi reali tratti dalla cronologia di TEPO includono:
 \subsection{Pipeline di Continuous Integration e Continuous Deployment}
 L'affidabilità del sistema è garantita da una pipeline di automazione configurata tramite GitHub Actions (\texttt{.github/workflows/ci.yml}), che viene eseguita automaticamente ad ogni operazione di \texttt{push} o apertura di \texttt{pull\_request} verso il ramo \texttt{main}.
 
+Nota sullo stato di integrazione: alla data di redazione, il workflow \texttt{.github/workflows/ci.yml} è presente sul ramo \texttt{docs/readme-and-ci} e non su \texttt{main}; i test frontend risiedono sui rami \texttt{test/*}, mentre il branch di consegna \texttt{main} include la suite backend (125 test) ma non quella frontend. La pipeline descritta rappresenta quindi l'assetto di integrazione previsto, non lo stato completamente integrato del branch di consegna.
+
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}[
@@ -119,7 +121,7 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
         };
         \node[stage] (f1) at (3.8, -2.15) {Checkout Repository \& Setup Node.js 24};
         \node[stage] (f2) at (3.8, -2.95) {Installazione Deterministica Dipendenze (\texttt{npm ci})};
-        \node[stage] (f3) at (3.8, -3.75) {Esecuzione 69 Test Unitari e Viste (\texttt{npm test})};
+        \node[stage] (f3) at (3.8, -3.75) {Esecuzione 69 Test Frontend (rami \texttt{test/*})};
         \node[stage] (f4) at (3.8, -4.55) {Compilazione e Type Check (\texttt{npm run build})};
 
         % Bottom Node: Deploy Job
@@ -153,8 +155,8 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
 
 La Figura~\ref{fig:pipeline_ci} riassume il flusso, articolato in due job di test indipendenti e un job di deploy dipendente dal loro successo:
 \begin{enumerate}[leftmargin=1.5em, itemsep=0.3em]
-    \item \textbf{\texttt{test-backend}}: Esegue in un ambiente pulito \texttt{ubuntu-latest} configurato con Eclipse Temurin JDK 21. Compila il sorgente Java, inizializza le librerie native C++ di Google OR-Tools ed esegue la suite completa di 125 test automatici (unitari, di regressione, parità solver e integrazione web).
-    \item \textbf{\texttt{test-frontend}}: Opera in ambiente \texttt{ubuntu-latest} con runtime Node.js 24. Installa in modo deterministico le dipendenze tramite \texttt{npm ci}, esegue i 69 test automatici con Vitest e React Testing Library, e infine compila il bundle statico di produzione verificando l'assenza di errori di sintassi o violazioni di tipo TypeScript.
+    \item \textbf{\texttt{test-backend}}: Esegue in un ambiente pulito \texttt{ubuntu-latest} configurato con Eclipse Temurin JDK 21. Compila il sorgente Java, inizializza le librerie native C++ di Google OR-Tools ed esegue la suite completa di 125 test automatici (unitari, di regressione, parità solver e integrazione web), presenti sul branch \texttt{main}.
+    \item \textbf{\texttt{test-frontend}}: Opera in ambiente \texttt{ubuntu-latest} con runtime Node.js 24. Installa in modo deterministico le dipendenze tramite \texttt{npm ci}, esegue i 69 test automatici con Vitest e React Testing Library, presenti sui rami \texttt{test/*} e non ancora integrati nel branch \texttt{main}, e infine compila il bundle statico di produzione verificando l'assenza di errori di sintassi o violazioni di tipo TypeScript.
     \item \textbf{\texttt{deploy}}: Condizionato al superamento con esito positivo di entrambi i job di test e vincolato ai soli commit integrati sul ramo \texttt{main}. Invia una richiesta HTTP POST all'URL segreto del deploy hook della piattaforma Render, innescando la ricompilazione e la pubblicazione automatica in cloud dell'immagine Docker aggiornata, con aggiornamento progressivo dell'istanza.
 \end{enumerate}
 
