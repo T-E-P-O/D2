@@ -2,7 +2,7 @@
 \label{sec:tracciabilita_conclusioni}
 
 \subsection{Matrice di Tracciabilità dei Requisiti (D1 vs D2)}
-A coronamento del processo di ingegneria del software orientato alle specifiche, la Tabella~\ref{tab:matrice_tracciabilita_finale} documenta la chiusura del cerchio di tracciabilità: ogni singolo Requisito Funzionale (RF) e Requisito Non Funzionale (RNF) stabilito nel documento D1 trova una precisa corrispondenza nella User Story di riferimento, nell'epica di sviluppo, nel modulo software implementato, nell'endpoint REST esposto e nella relativa suite di test automatizzati.
+A coronamento del processo di ingegneria del software orientato alle specifiche, la Tabella~\ref{tab:matrice_tracciabilita_finale} documenta la chiusura del cerchio di tracciabilità: ogni Requisito Funzionale (RF-01--RF-19) e Requisito Non Funzionale (RNF-01--RNF-12) della baseline D1, con gli identificativi stabili definiti in D1, trova corrispondenza nella User Story di riferimento, nell'epica di sviluppo, nel modulo software implementato, nell'endpoint REST esposto e nella relativa suite di test automatizzati. Lo stato dichiara onestamente le coperture parziali e i debiti aperti (CH-TEPO-05, CH-TEPO-11).
 
 \clearpage
 \pdfpagewidth=297mm
@@ -40,23 +40,38 @@ A coronamento del processo di ingegneria del software orientato alle specifiche,
 \bottomrule
 \endlastfoot
 
-RF-01 & US-01,09 & EP-01 & \texttt{BuildingController}, \texttt{BuildingsPage} & \texttt{GET /api/buildings} & \texttt{BuildingsPage.test.tsx} & 100\% \\
-RF-02 & US-02,09 & EP-01 & \texttt{InterventionController}, \allowbreak\texttt{InterventionsPage} & \texttt{GET /api/interventions} & \texttt{InterventionsPage.test.tsx} & 100\% \\
-RF-03 & US-03 & EP-02 & \texttt{ScenarioController}, \texttt{ScenarioBuilder} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioBuilder.test.tsx} & 100\% \\
-RF-04 & US-03 & EP-02 & \texttt{ScenarioConstraint}, \texttt{ScenarioBuilder} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioControllerTest.java} & 100\% \\
-RF-05 & US-04 & EP-03 & \texttt{OrToolsSolver}, \texttt{OptimizationService} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{OrToolsSolverTest.java} & 100\% \\
-RF-06 & US-05 & EP-03 & \texttt{ExplanationService}, \texttt{ResultPage} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ExplanationReasonCodeTest.java} & 100\% \\
-RF-07 & US-14 & EP-03 & \texttt{ProblemHasher}, \texttt{AuditController} & \texttt{GET /api/runs/\{id\}} & \texttt{SolverParityTest.java} & 100\% \\
-RF-08 & US-08 & EP-01 & \texttt{MapController}, \texttt{MapPage} (Leaflet) & \texttt{GET /api/map/buildings} & \texttt{MapPage.test.tsx} & 100\% \\
-RF-09 & US-06 & EP-04 & \texttt{scenarioStore.ts}, \texttt{ComparePage} & Client-side State Store & \texttt{ComparePage.test.tsx} & 100\% \\
-RF-10 & US-07 & EP-04 & \texttt{SensitivityService}, \texttt{SensitivityPage} & \texttt{POST /api/sensitivity/}\newline\texttt{\{scenarioId\}/budget} & \texttt{SensitivityServiceTest.java} & 100\% \\
-RF-11 & US-11,12 & EP-05 & \texttt{AiController}, \texttt{AiAssistantPanel} & \texttt{POST /api/ai/propose} & \texttt{LlmAiAssistantTest.java} & 100\% \\
-RF-12 & US-10 & EP-05 & \texttt{ImportController}, \texttt{ImportPage} & \texttt{POST /api/imports/\allowbreak buildings/validate} & \texttt{ImportControllerTest.java} & 100\% \\
+RF-01 & US-01 & EP-01 & \texttt{BuildingController}, \texttt{BuildingsPage} & \texttt{GET /api/buildings}, \texttt{GET /api/buildings/\{id\}} & \texttt{BuildingsPage.test.tsx} & Coperto \\
+RF-02 & US-02 & EP-01 & \texttt{MapController}, \texttt{MapPage} (Leaflet) & \texttt{GET /api/map/buildings} & \texttt{MapPage.test.tsx} & Coperto \\
+RF-03 & US-03 & EP-01 & \texttt{InterventionController}, \texttt{InterventionsPage} & \texttt{GET /api/interventions}, \texttt{GET /api/interventions/\{id\}}, \texttt{GET /api/intervention-types} & \texttt{InterventionsPage.test.tsx} & Coperto \\
+RF-04 & US-03 & EP-01 & \texttt{InterventionsPage}, \texttt{derive.ts} & Filtri e ordinamento lato client sul catalogo & \texttt{InterventionsPage.test.tsx} & Coperto \\
+RF-05 & US-04 & EP-05 & \texttt{ImportController}, \texttt{ImportPage} & \texttt{POST /api/imports/buildings/validate}, \texttt{POST /api/imports/buildings/commit} (token amministratore) & \texttt{ImportControllerTest.java} & Coperto (soli edifici, CH-TEPO-10) \\
+RF-06 & US-05 & EP-02 & \texttt{ScenarioBuilder} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioBuilder.test.tsx} & Coperto \\
+RF-07 & US-06 & EP-02 & \texttt{ScenarioConstraint}, \texttt{ScenarioBuilder} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioControllerTest.java} & Parziale: incompatibilita, prerequisiti e tetto massimo esposti; include/exclude presenti nel solver ma non esposti via API \\
+RF-08 & US-05 & EP-02 & \texttt{ScenarioBuilder} (selezione candidati) & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioBuilder.test.tsx} & Coperto \\
+RF-09 & US-07 & EP-03 & \texttt{OrToolsSolver}, \texttt{OptimizationService} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{OrToolsSolverTest.java} & Coperto \\
+RF-10 & US-08 & EP-03 & \texttt{ResultPage} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ResultPage.test.tsx} & Coperto \\
+RF-11 & US-09 & EP-03 & \texttt{ExplanationService}, \texttt{ResultPage} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ExplanationReasonCodeTest.java} & Coperto \\
+RF-12 & US-10 & EP-03 & \texttt{AuditController}, \texttt{ProblemHasher} & \texttt{GET /api/runs}, \texttt{GET /api/runs/\{id\}}, \texttt{GET /api/runs/scenario/\{scenarioId\}} & \texttt{SolverParityTest.java} & Parziale: storico presente, snapshot non immutabile (CH-TEPO-05) \\
+RF-13 & US-11 & EP-04 & \texttt{scenarioStore.ts} (slot A/B) & Persistenza locale nel browser & \texttt{scenarioStore.test.ts} & Coperto \\
+RF-14 & US-12 & EP-04 & \texttt{ComparePage} & Confronto lato client (delta B$-$A) & \texttt{ComparePage.test.tsx} & Coperto \\
+RF-15 & US-13 & EP-04 & \texttt{SensitivityService}, \texttt{SensitivityPage} & \texttt{POST /api/sensitivity/\{scenarioId\}/budget} & \texttt{SensitivityServiceTest.java} & Parziale: sweep sul solo budget, vincoli dello scenario non applicati \\
+RF-16 & US-14 & EP-05 & \texttt{AiController}, \texttt{AiAssistantPanel} & \texttt{POST /api/ai/propose}, \texttt{GET /api/ai/status} & \texttt{LlmAiAssistantTest.java} & Coperto \\
+RF-17 & US-15 & EP-05 & \texttt{AiAssistantPanel} (approvazione esplicita) & Applicazione solo dopo conferma umana & \texttt{AiAssistantPanel.test.tsx} & Coperto \\
+RF-18 & US-16 & EP-01 & \texttt{ThemeToggle}, foglio di stampa CSS & Registri Relazione/Sala operativa lato client & \texttt{shell.test.tsx} & Coperto \\
+RF-19 & US-17 & EP-01 & \texttt{DataProvenance}, etichette di provenienza & Campi di provenienza negli endpoint di catalogo & \texttt{BuildingsPage.test.tsx} & Coperto (dataset demo dichiarato sintetico) \\
 \midrule
-RNF-01 & US-13 & EP-01 & Token CSS Civico, \texttt{ThemeToggle} & Client-side CSS Variables & \texttt{shell.test.tsx} & 100\% \\
-RNF-02 & US-15 & EP-04 & Foglio Stampa CSS (\texttt{@media print}) & Client-side Print Engine & \texttt{ResultPage.test.tsx} & 100\% \\
-RNF-03 & US-04 & EP-03 & \texttt{OrToolsSolver} (Thread-Safe JNI) & \texttt{POST /api/scenarios/*/optimize} & \texttt{SolverRandomizedParityTest.java} & 100\% \\
-RNF-04 & US-14 & EP-03 & \texttt{OptimizationRunRepository} \allowbreak(PostgreSQL) & \texttt{GET /api/runs/*} & \texttt{DatabaseUrlTest.java} & 100\% \\
+RNF-01 & -- & EP-03 & Architettura a strati (api/application/domain/optimization) & -- & Test di integrazione & Coperto \\
+RNF-02 & US-07 & EP-03 & \texttt{OrToolsSolver} (tie-break canonico a 4 passi) & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{SolverParityTest.java}, \texttt{SolverRandomizedParityTest.java} & Coperto \\
+RNF-03 & US-07 & EP-03 & Timeout solver 10s/3s/1s per passo & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{OrToolsSolverTest.java} & Parziale: soglie configurate, benchmark formale non eseguito \\
+RNF-04 & US-10 & EP-03 & \texttt{OptimizationRunRepository} (PostgreSQL), hash canonico & \texttt{GET /api/runs*} & \texttt{SolverParityTest.java} & Parziale (CH-TEPO-05) \\
+RNF-05 & US-09 & EP-03 & \texttt{ExplanationService} (9 codici motivo) & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ExplanationReasonCodeTest.java} & Coperto \\
+RNF-06 & US-14 & EP-05 & \texttt{RuleBasedAiAssistant}, fallback da LLM & \texttt{POST /api/ai/propose} & \texttt{LlmAiAssistantTest.java} & Coperto \\
+RNF-07 & US-16 & EP-01 & CSS responsive, doppio registro & -- & \texttt{shell.test.tsx} & Coperto (verifica manuale) \\
+RNF-08 & US-16 & EP-01 & Design orientato a WCAG 2.1 AA (contrasti, focus) & -- & Verifica manuale & Parziale: audit automatico di accessibilita non eseguito \\
+RNF-09 & -- & EP-03 & \texttt{oas3.yaml} generata in CI, errori RFC 7807 & \texttt{/v3/api-docs} (solo fuori dal profilo demo) & \texttt{GlobalExceptionHandlerTest.java} & Coperto \\
+RNF-10 & US-10 & EP-03 & \texttt{OptimizationRun} (snapshotId = scenarioId) & \texttt{GET /api/runs/\{id\}} & -- & Non coperto (CH-TEPO-05, aperto) \\
+RNF-11 & US-05 & EP-02 & Percorso decisionale guidato (ScenarioBuilder) & -- & \texttt{ScenarioBuilder.test.tsx} & Parziale: prova di usabilita con utenti non eseguita (CH-TEPO-11) \\
+RNF-12 & US-17 & EP-01 & \texttt{DataProvenance} (REAL/SYNTHETIC/MIXED) & Endpoint di catalogo & \texttt{BuildingsPage.test.tsx} & Coperto \\
 \end{longtable}
 \vbox to 0pt{\vss\noindent\hbox to \textwidth{\hfill\smash{\raisebox{-1.2cm}{\small\thepage}}\hfill}\vss}
 \endgroup
@@ -85,7 +100,7 @@ Il progetto \textbf{TEPO} ha dimostrato la piena fattibilità e l'elevata effica
 L'adozione dello \emph{Specification-Driven Development} ha consentito al team di:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item Mantenere un allineamento rigoroso tra i requisiti espressi dall'Amministrazione di Trento e il codice sorgente distribuito in cloud;
-    \item Garantire la massima qualità del software attraverso una copertura esaustiva di 125 test automatici per il backend e 69 test per il frontend, certificati ad ogni iterazione dalla pipeline di Continuous Integration;
+    \item Garantire la massima qualità del software attraverso una copertura di 138 test automatici per il backend e 70 test per il frontend, certificati ad ogni iterazione dalla pipeline di Continuous Integration;
     \item Offrire una soluzione decisionale sobria, trasparente, accessibile e deterministica fondata sul principio cardine: \emph{``L'AI propone, l'utente confronta, il Comune decide''}.
 \end{itemize}
 

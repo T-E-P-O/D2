@@ -27,14 +27,18 @@ Il sistema adotta i seguenti codici di stato del protocollo HTTP:
 I codici \texttt{201 Created} e \texttt{422 Unprocessable Entity} non sono attualmente utilizzati.
 
 \subsubsection{Formato degli Errori Gestiti (\texttt{GlobalExceptionHandler})}
-Il componente \texttt{GlobalExceptionHandler} intercetta le eccezioni applicative di tipo \texttt{IllegalArgumentException}, \texttt{IllegalStateException} e \texttt{RuntimeException}, restituendo una mappa JSON uniforme. Il formato non è conforme a RFC 7807 e non include i campi \texttt{type}, \texttt{title}, \texttt{detail} o \texttt{instance}; la struttura effettiva è:
+Il componente \texttt{GlobalExceptionHandler} intercetta le eccezioni applicative di tipo \texttt{IllegalArgumentException}, \texttt{IllegalStateException}, \texttt{RuntimeException} e i corpi JSON non leggibili, restituendo risposte \texttt{ProblemDetail} conformi a RFC 7807 con campi \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}, piu la proprieta \texttt{timestamp}. Le richieste con campi obbligatori assenti o non validi (candidati, obiettivo, budget, coppie di vincoli) sono respinte con \texttt{400} prima dell'esecuzione del solver. La struttura effettiva è:
 \begin{lstlisting}[caption={Struttura JSON restituita dal gestore degli errori.}]
 {
-  "timestamp": "2026-11-24T10:30:00.123Z",
+  "type": "https://tepobozza.onrender.com/problems/400",
+  "title": "Richiesta non valida",
   "status": 400,
-  "message": "Budget non valido: 0"
+  "detail": "candidateOptionIds obbligatorio e non vuoto",
+  "instance": "/api/scenarios/SCN/optimize",
+  "timestamp": "2026-12-18T20:30:00.123Z"
 }
 \end{lstlisting}
+Le scritture che modificano il catalogo (import CSV) e i metodi distruttivi richiedono l'intestazione \texttt{X-Admin-Token} con il token amministratore configurato sul server (variabile \texttt{TEPO\_ADMIN\_TOKEN}); senza token configurato gli import sono disabilitati. Letture, ottimizzazione, analisi di sensibilita e proposta AI restano pubbliche perche non modificano il catalogo. La specifica OpenAPI di consegna e il file \texttt{oas3.yaml} nella radice del repository TEPO, generato dal codice in CI; l'interfaccia Swagger e disabilitata nel profilo demo.
 Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV gestisce inoltre alcuni errori con risposte \texttt{400} dedicate.
 
 \subsection{Elenco Dettagliato degli Endpoint API}
@@ -285,6 +289,16 @@ Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV
 % -------------------------------------------------------------
 % IMPORTAZIONE DATI CSV
 % -------------------------------------------------------------
+\subsubsection{Dettaglio Singolo e Tipologie di Intervento}
+Oltre agli elenchi, il catalogo espone il dettaglio per identificativo e le tipologie di intervento, usati dalla vista di dettaglio edificio e dai filtri del catalogo:
+\begin{itemize}[leftmargin=1.4em, itemsep=0.15em]
+    \item \textbf{Metodo e URI:} \texttt{GET /api/buildings/\{id\}} --- dettaglio di un edificio; \texttt{404} se l'identificativo non esiste.
+    \item \textbf{Metodo e URI:} \texttt{GET /api/interventions/\{id\}} --- dettaglio di una opzione di intervento; \texttt{404} se l'identificativo non esiste.
+    \item \textbf{Metodo e URI:} \texttt{GET /api/intervention-types} --- elenco delle tipologie di intervento con parametri tipici.
+    \item \textbf{Metodo e URI:} \texttt{GET /api/runs} --- elenco delle esecuzioni di ottimizzazione registrate (audit), con \texttt{GET /api/runs/\{id\}} per il dettaglio e \texttt{GET /api/runs/scenario/\{scenarioId\}} per lo storico di uno scenario.
+\end{itemize}
+L'elenco completo e autoritativo delle 20 operazioni REST (16 percorsi) e la specifica OpenAPI \texttt{oas3.yaml} nella radice del repository TEPO, generata dal codice in CI a ogni modifica.
+
 \subsubsection{Ingestione e Validazione Dati CSV}
 
 \paragraph{1. Validazione Atomica a Secco (\texttt{Validate})}

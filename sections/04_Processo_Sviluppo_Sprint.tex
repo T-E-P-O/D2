@@ -487,7 +487,7 @@ L'ultimo sprint ha integrato il modulo di intelligenza artificiale opzionale sec
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
     \item \textbf{Backend:} Implementazione dell'interfaccia \texttt{AiAssistant} e delle due classi concrete \texttt{LlmAiAssistant} (integrazione modello linguistico esterno con formattazione JSON controllata) e \texttt{RuleBasedAiAssistant} (motore deterministico basato su espressioni regolari e corrispondenza tassonomica). Implementazione di \texttt{AiController} per esporre lo stato operativo (\texttt{/api/ai/status}) e la generazione delle proposte (\texttt{/api/ai/propose}). Sviluppo del componente \texttt{DatabaseUrlEnvironmentPostProcessor} per la risoluzione trasparente delle variabili di connessione del cloud provider Render.
     \item \textbf{Frontend:} Realizzazione del pannello estensibile \texttt{AiAssistantPanel.tsx} nello Scenario Builder; introduzione della tavolozza comandi rapida \texttt{CommandPalette.tsx} (\texttt{Ctrl+K}); ottimizzazione del bundle statico per Nginx e stili di stampa (@media print).
-    \item \textbf{Deployment \& Cloud:} Configurazione del blueprint Infrastructure-as-Code \texttt{render.yaml}, validazione dei container multi-stage Docker e ambiente pubblico configurato su \url{https://tepo.onrender.com}.
+    \item \textbf{Deployment \& Cloud:} Configurazione del blueprint Infrastructure-as-Code \texttt{render.yaml}, validazione dei container multi-stage Docker e ambiente pubblico configurato su \url{https://tepobozza.onrender.com}.
 \end{itemize}
 
 \subsubsection{Evoluzione Architetturale dello Sprint 4}

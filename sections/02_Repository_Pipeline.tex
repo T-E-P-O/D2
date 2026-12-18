@@ -28,7 +28,7 @@ TEPO/
 |   |   |   `-- resources/
 |   |   |       |-- application.yaml  # Configurazione profili e timeout
 |   |   |       `-- db/migration/     # Migrazioni Flyway (V1, V2)
-|   |   `-- test/java/it/unitn/tepo/  # Suite test backend (125 test verdi)
+|   |   `-- test/java/it/unitn/tepo/  # Suite test backend (138 test)
 |   |-- Dockerfile                 # Immagine multi-stage backend (Maven + JRE 21)
 |   `-- pom.xml                    # Gestione dipendenze Maven e OR-Tools native
 |-- frontend/                      # Client Web SPA (React 18 + TypeScript + Vite)
@@ -39,7 +39,7 @@ TEPO/
 |   |   |-- pages/                 # 9 Viste operative (Dashboard, Mappa, ecc.)
 |   |   |-- services/              # Client API REST tipizzato e store sessione
 |   |   |-- styles/                # Token grafici del design system civico
-|   |   |-- test/                  # Suite test frontend Vitest (69 test verdi)
+|   |   |-- test/                  # Suite test frontend Vitest (70 test)
 |   |   |-- main.tsx               # Entry point e routing applicativo SPA
 |   |   `-- types.ts               # Contratti TypeScript condivisi
 |   |-- Dockerfile                 # Immagine multi-stage frontend (Vite + Nginx)
@@ -53,6 +53,8 @@ TEPO/
 |-- docker-compose.yaml            # Orchestrazione locale (db + backend + frontend)
 |-- Dockerfile                     # Immagine unificata multi-servizio per cloud
 |-- README.md                      # Documentazione tecnica generale e badge di CI
+|-- oas3.yaml                      # Specifica OpenAPI generata dal codice in CI
+|-- docker-entrypoint.sh           # Avvio container unificato
 `-- render.yaml                    # Blueprint Infrastructure-as-Code per Render
 \end{lstlisting}
 

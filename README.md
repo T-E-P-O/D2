@@ -4,7 +4,7 @@ Repository ufficiale del **Deliverable D2** (*Sviluppo, Architettura di Sistema,
 
 - **Codice sorgente del software:** [https://github.com/T-E-P-O/TEPO](https://github.com/T-E-P-O/TEPO)
 - **Deliverable D1 (Requisiti):** [https://github.com/T-E-P-O/D1](https://github.com/T-E-P-O/D1)
-- **Demo online (Render):** [https://tepo.onrender.com](https://tepo.onrender.com)
+- **Demo online (Render):** [https://tepobozza.onrender.com](https://tepobozza.onrender.com)
 - **Team di sviluppo (Gruppo T14):**
   - Mirco Negri
   - Gabriele Duca
