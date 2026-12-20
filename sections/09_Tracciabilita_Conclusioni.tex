@@ -44,7 +44,7 @@ RF-01 & US-01 & EP-01 & \texttt{BuildingController}, \texttt{BuildingsPage} & \t
 RF-02 & US-02 & EP-01 & \texttt{MapController}, \texttt{MapPage} (Leaflet) & \texttt{GET /api/map/buildings} & \texttt{MapPage.test.tsx} & Coperto \\
 RF-03 & US-03 & EP-01 & \texttt{InterventionController}, \texttt{InterventionsPage} & \texttt{GET /api/interventions}, \texttt{GET /api/interventions/\{id\}}, \texttt{GET /api/intervention-types} & \texttt{InterventionsPage.test.tsx} & Coperto \\
 RF-04 & US-03 & EP-01 & \texttt{InterventionsPage}, \texttt{derive.ts} & Filtri e ordinamento lato client sul catalogo & \texttt{InterventionsPage.test.tsx} & Coperto \\
-RF-05 & US-04 & EP-05 & \texttt{ImportController}, \texttt{ImportPage} & \texttt{POST /api/imports/buildings/validate}, \texttt{POST /api/imports/buildings/commit} (token amministratore) & \texttt{ImportControllerTest.java} & Coperto (soli edifici, CH-TEPO-10) \\
+RF-05 & US-04 & EP-05 & \texttt{ImportController}, \texttt{ImportPage} & \texttt{POST /api/imports/buildings/validate}, \texttt{POST /api/imports/buildings/commit} (token amministratore sul branch di integrazione) & \texttt{ImportControllerTest.java} & Parziale (soli edifici, CH-TEPO-10; protezione scritture da reintegrare su main) \\
 RF-06 & US-05 & EP-02 & \texttt{ScenarioBuilder} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioBuilder.test.tsx} & Coperto \\
 RF-07 & US-06 & EP-02 & \texttt{ScenarioConstraint}, \texttt{ScenarioBuilder} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioControllerTest.java} & Parziale: incompatibilita, prerequisiti e tetto massimo esposti; include/exclude presenti nel solver ma non esposti via API \\
 RF-08 & US-05 & EP-02 & \texttt{ScenarioBuilder} (selezione candidati) & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioBuilder.test.tsx} & Coperto \\
@@ -68,7 +68,7 @@ RNF-05 & US-09 & EP-03 & \texttt{ExplanationService} (9 codici motivo) & \texttt
 RNF-06 & US-14 & EP-05 & \texttt{RuleBasedAiAssistant}, fallback da LLM & \texttt{POST /api/ai/propose} & \texttt{LlmAiAssistantTest.java} & Coperto \\
 RNF-07 & US-16 & EP-01 & CSS responsive, doppio registro & -- & \texttt{shell.test.tsx} & Coperto (verifica manuale) \\
 RNF-08 & US-16 & EP-01 & Design orientato a WCAG 2.1 AA (contrasti, focus) & -- & Verifica manuale & Parziale: audit automatico di accessibilita non eseguito \\
-RNF-09 & -- & EP-03 & \texttt{oas3.yaml} generata in CI, errori RFC 7807 & \texttt{/v3/api-docs} (solo fuori dal profilo demo) & \texttt{GlobalExceptionHandlerTest.java} & Coperto \\
+RNF-09 & -- & EP-03 & \texttt{oas3.yaml} generata in CI ed errori RFC 7807 sul branch di integrazione & \texttt{/v3/api-docs} & \texttt{GlobalExceptionHandlerTest.java} (branch di integrazione) & Parziale: implementato e verificato in CI, reintegrazione su main pendente \\
 RNF-10 & US-10 & EP-03 & \texttt{OptimizationRun} (snapshotId = scenarioId) & \texttt{GET /api/runs/\{id\}} & -- & Non coperto (CH-TEPO-05, aperto) \\
 RNF-11 & US-05 & EP-02 & Percorso decisionale guidato (ScenarioBuilder) & -- & \texttt{ScenarioBuilder.test.tsx} & Parziale: prova di usabilita con utenti non eseguita (CH-TEPO-11) \\
 RNF-12 & US-17 & EP-01 & \texttt{DataProvenance} (REAL/SYNTHETIC/MIXED) & Endpoint di catalogo & \texttt{BuildingsPage.test.tsx} & Coperto \\
@@ -100,7 +100,7 @@ Il progetto \textbf{TEPO} ha dimostrato la piena fattibilità e l'elevata effica
 L'adozione dello \emph{Specification-Driven Development} ha consentito al team di:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item Mantenere un allineamento rigoroso tra i requisiti espressi dall'Amministrazione di Trento e il codice sorgente distribuito in cloud;
-    \item Garantire la massima qualità del software attraverso una copertura di 138 test automatici per il backend e 70 test per il frontend, certificati ad ogni iterazione dalla pipeline di Continuous Integration;
+    \item Garantire la massima qualità del software attraverso una copertura di 125 test automatici per il backend su \texttt{main} e la suite frontend sul branch di integrazione (138 backend e 70 frontend verificati in CI sul branch \texttt{fix/audit-closure});
     \item Offrire una soluzione decisionale sobria, trasparente, accessibile e deterministica fondata sul principio cardine: \emph{``L'AI propone, l'utente confronta, il Comune decide''}.
 \end{itemize}
 
