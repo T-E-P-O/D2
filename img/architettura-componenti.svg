@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="3920" viewBox="0 0 2600 3920">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b63a0"/></marker></defs>
+<rect x="0" y="0" width="2600" height="3920" fill="#f3efff"/>
+<text x="1300.0" y="70" font-family="DejaVu Sans, sans-serif" font-size="64" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">TEPO — architettura verificata</text>
+<text x="1300.0" y="128" font-family="DejaVu Sans, sans-serif" font-size="34" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">tepobozza main f8e3bf5 · TEPO main 1123282 (catena integrata via PR #40); correzioni audit sul branch fix/audit-closure</text>
+<ellipse cx="1300" cy="250" rx="220" ry="80" fill="#e8e4ff" stroke="#968fcd" stroke-width="3"/>
+<text x="1300" y="230.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">Tecnico</text>
+<text x="1300" y="270.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">comunale</text>
+<rect x="70" y="380" width="2460" height="1260" rx="28" fill="#d7e6fb" stroke="#968fcd" stroke-width="2"/>
+<text x="98" y="414" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#5a6ea0">REACT FRONTEND  ·  SPA servita dal backend in produzione</text>
+<line x1="1300" y1="330" x2="1300" y2="445" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1340.5" y="378" width="59" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1370" y="395" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">usa</text>
+<rect x="760" y="445" width="1080" height="130" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1300.0" y="484.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">AppShell + routing</text>
+<text x="1300.0" y="540.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">main.tsx · SideNav · StatusBand · CommandPalette</text>
+<line x1="1300" y1="575" x2="1300" y2="610" stroke="#6b63a0" stroke-width="3"/>
+<line x1="450" y1="610" x2="2150" y2="610" stroke="#6b63a0" stroke-width="3"/>
+<rect x="90" y="625" width="720" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="450.0" y="674.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">Dashboard</text>
+<text x="450.0" y="730.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/ · storico run</text>
+<line x1="450" y1="610" x2="450" y2="625" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="940" y="625" width="720" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1300.0" y="674.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">MapPage</text>
+<text x="1300.0" y="730.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/map · Leaflet</text>
+<line x1="1300" y1="610" x2="1300" y2="625" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1790" y="625" width="720" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="2150.0" y="674.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">BuildingsPage</text>
+<text x="2150.0" y="730.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/buildings</text>
+<line x1="2150" y1="610" x2="2150" y2="625" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="90" y="825" width="720" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="450.0" y="874.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">InterventionsPage</text>
+<text x="450.0" y="930.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/interventions</text>
+<rect x="940" y="825" width="720" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1300.0" y="874.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">ScenarioBuilder</text>
+<text x="1300.0" y="930.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/scenario</text>
+<rect x="1790" y="825" width="720" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="2150.0" y="874.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">ResultPage</text>
+<text x="2150.0" y="930.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/result</text>
+<rect x="90" y="1025" width="720" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="450.0" y="1074.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">ComparePage</text>
+<text x="450.0" y="1130.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/compare A/B</text>
+<rect x="940" y="1025" width="720" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1300.0" y="1074.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">SensitivityPage</text>
+<text x="1300.0" y="1130.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/sensitivity</text>
+<rect x="1790" y="1025" width="720" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="2150.0" y="1074.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">ImportPage</text>
+<text x="2150.0" y="1130.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/import CSV</text>
+<rect x="1257.5" y="583" width="85" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1300" y="600" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">rotte</text>
+<line x1="450" y1="1210" x2="2150" y2="1210" stroke="#6b63a0" stroke-width="3"/>
+<line x1="450" y1="1175" x2="450" y2="1210" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="1300" y1="1175" x2="1300" y2="1210" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="2150" y1="1175" x2="2150" y2="1210" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="1660" y1="900" x2="1725" y2="900" stroke="#6b63a0" stroke-width="3"/>
+<line x1="1725" y1="900" x2="1725" y2="1210" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="1660" y1="700" x2="1690" y2="700" stroke="#6b63a0" stroke-width="3"/>
+<line x1="1690" y1="700" x2="1690" y2="1245" stroke="#6b63a0" stroke-width="3"/>
+<line x1="1690" y1="1245" x2="2220" y2="1245" stroke="#6b63a0" stroke-width="3"/>
+<line x1="2220" y1="1245" x2="2220" y2="1280" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1049.5" y="1178" width="501" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1300" y="1195" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">pagine → store / pannello AI / api.ts</text>
+<rect x="120" y="1280" width="960" height="140" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="600.0" y="1324.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">scenarioStore</text>
+<text x="600.0" y="1380.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">slot A/B · LocalStorage · useSession</text>
+<rect x="1160" y="1280" width="740" height="140" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1530.0" y="1324.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">AiAssistantPanel</text>
+<text x="1530.0" y="1380.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">fetchAiStatus · proposeWithAi</text>
+<rect x="1980" y="1280" width="480" height="140" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="2220.0" y="1324.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">Tile mappe</text>
+<text x="2220.0" y="1380.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">OSM / CARTO</text>
+<line x1="700" y1="1210" x2="700" y2="1280" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="638.0" y="1228" width="124" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="700" y="1245" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">slot A/B</text>
+<line x1="1530" y1="1210" x2="1530" y2="1280" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1557.5" y="1228" width="85" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1600" y="1245" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">rende</text>
+<rect x="760" y="1470" width="1080" height="120" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1300.0" y="1504.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">api.ts — client tipizzato</text>
+<text x="1300.0" y="1560.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">HTTP /api · unico canale verso il backend</text>
+<line x1="1120" y1="1210" x2="1120" y2="1470" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1032.0" y="1428" width="176" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1120" y="1445" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">chiamate API</text>
+<line x1="1530" y1="1420" x2="1530" y2="1470" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="70" y="1700" width="2460" height="320" rx="28" fill="#fdeeda" stroke="#968fcd" stroke-width="2"/>
+<text x="98" y="1734" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#5a6ea0">BACKEND REST API  ·  Spring Boot</text>
+<line x1="1300" y1="1590" x2="1300" y2="1780" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1321.5" y="1673" width="137" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1390" y="1690" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">HTTP /api</text>
+<rect x="140" y="1780" width="720" height="170" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="500.0" y="1839.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">Scenario · Sensitivity</text>
+<text x="500.0" y="1895.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">ScenarioController · SensitivityController</text>
+<rect x="930" y="1780" width="740" height="170" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1300.0" y="1839.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">AiController</text>
+<text x="1300.0" y="1895.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">/api/ai/propose · /status</text>
+<rect x="1740" y="1780" width="720" height="170" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="2100.0" y="1839.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">CRUD · Import · Map · Audit</text>
+<text x="2100.0" y="1895.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">Building · Intervention · Import · Map · Audit</text>
+<rect x="70" y="2080" width="1110" height="640" rx="28" fill="#fde2e8" stroke="#968fcd" stroke-width="2"/>
+<text x="98" y="2114" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#5a6ea0">AI ASSISTANT  ·  propone, non decide</text>
+<rect x="300" y="2160" width="650" height="120" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="625.0" y="2194.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">AiAssistant (interfaccia)</text>
+<text x="625.0" y="2250.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">AiController delega qui</text>
+<rect x="140" y="2360" width="460" height="160" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="370.0" y="2414.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">RuleBasedAiAssistant</text>
+<text x="370.0" y="2470.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">DEFAULT deterministico</text>
+<rect x="660" y="2360" width="450" height="160" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="885.0" y="2414.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">LlmAiAssistant</text>
+<text x="885.0" y="2470.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">solo profilo llm</text>
+<line x1="1300" y1="1950" x2="1300" y2="2040" stroke="#6b63a0" stroke-width="3"/>
+<line x1="1300" y1="2040" x2="625" y2="2040" stroke="#6b63a0" stroke-width="3"/>
+<line x1="625" y1="2040" x2="625" y2="2160" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="851.0" y="2008" width="98" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="900" y="2025" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">delega</text>
+<line x1="480" y1="2280" x2="370" y2="2360" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="760" y1="2280" x2="885" y2="2360" stroke="#6b63a0" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arr)"/>
+<rect x="798.5" y="2303" width="163" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="880" y="2320" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">profilo llm</text>
+<line x1="660" y1="2440" x2="630" y2="2440" stroke="#6b63a0" stroke-width="3" stroke-dasharray="10 8"/>
+<line x1="630" y1="2440" x2="630" y2="2470" stroke="#6b63a0" stroke-width="3" stroke-dasharray="10 8"/>
+<line x1="630" y1="2470" x2="600" y2="2470" stroke="#6b63a0" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arr)"/>
+<rect x="568.0" y="2371" width="124" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="630" y="2388" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">fallback</text>
+<ellipse cx="930" cy="2620" rx="210" ry="60" fill="#e8e4ff" stroke="#968fcd" stroke-width="3"/>
+<text x="930" y="2600.0" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="normal" fill="#262240" text-anchor="middle" dominant-baseline="middle">Provider LLM</text>
+<text x="930" y="2640.0" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="normal" fill="#262240" text-anchor="middle" dominant-baseline="middle">esterno</text>
+<line x1="930" y1="2520" x2="930" y2="2560" stroke="#6b63a0" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arr)"/>
+<rect x="777.0" y="2528" width="306" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="930" y="2545" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">OpenAiCompatibleClient</text>
+<rect x="1240" y="2080" width="1290" height="640" rx="28" fill="#def3e3" stroke="#968fcd" stroke-width="2"/>
+<text x="1268" y="2114" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#5a6ea0">OPTIMIZATION CORE</text>
+<rect x="1330" y="2160" width="500" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1580.0" y="2209.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">OptimizationService</text>
+<text x="1580.0" y="2265.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">build problem · persist run</text>
+<rect x="1920" y="2160" width="520" height="150" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="2180.0" y="2209.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">SensitivityService</text>
+<text x="2180.0" y="2265.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">sweep · solo BudgetConstraint</text>
+<rect x="1330" y="2400" width="500" height="140" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1580.0" y="2444.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">OrToolsSolver CP-SAT</text>
+<text x="1580.0" y="2500.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">OptimizationSolver (bean)</text>
+<rect x="1920" y="2400" width="520" height="140" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="2180.0" y="2444.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">ExplanationService</text>
+<text x="2180.0" y="2500.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">reason code deterministici</text>
+<line x1="500" y1="1950" x2="500" y2="2040" stroke="#6b63a0" stroke-width="3"/>
+<line x1="500" y1="2040" x2="1580" y2="2040" stroke="#6b63a0" stroke-width="3"/>
+<line x1="1580" y1="2040" x2="1580" y2="2160" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1351.0" y="2008" width="98" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1400" y="2025" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">delega</text>
+<line x1="700" y1="1950" x2="700" y2="2040" stroke="#6b63a0" stroke-width="3"/>
+<line x1="700" y1="2040" x2="2180" y2="2040" stroke="#6b63a0" stroke-width="3"/>
+<line x1="2180" y1="2040" x2="2180" y2="2160" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="1580" y1="2310" x2="1580" y2="2400" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1604.5" y="2338" width="111" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1660" y="2355" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">risolve</text>
+<line x1="2180" y1="2310" x2="2180" y2="2340" stroke="#6b63a0" stroke-width="3"/>
+<line x1="2180" y1="2340" x2="1700" y2="2340" stroke="#6b63a0" stroke-width="3"/>
+<line x1="1700" y1="2340" x2="1700" y2="2400" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1894.5" y="2308" width="111" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1950" y="2325" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">risolve</text>
+<line x1="1750" y1="2310" x2="1750" y2="2372" stroke="#6b63a0" stroke-width="3"/>
+<line x1="1750" y1="2372" x2="2180" y2="2372" stroke="#6b63a0" stroke-width="3"/>
+<line x1="2180" y1="2372" x2="2180" y2="2400" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1878.5" y="2375" width="163" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1960" y="2392" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">spiegazioni</text>
+<line x1="300" y1="2770" x2="2470" y2="2770" stroke="#6b63a0" stroke-width="3"/>
+<line x1="370" y1="2520" x2="370" y2="2770" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="301.5" y="2733" width="137" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="370" y="2750" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">valida ID</text>
+<line x1="1500" y1="2540" x2="1500" y2="2770" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1295.0" y="2733" width="410" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1500" y="2750" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">legge candidati · persiste run</text>
+<line x1="2200" y1="2540" x2="2200" y2="2770" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1922.5" y="2733" width="215" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="2030" y="2750" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">legge candidati</text>
+<line x1="2100" y1="1950" x2="2100" y2="2040" stroke="#6b63a0" stroke-width="3"/>
+<line x1="2100" y1="2040" x2="2470" y2="2040" stroke="#6b63a0" stroke-width="3"/>
+<line x1="2470" y1="2040" x2="2470" y2="2770" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="2344.5" y="2708" width="111" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="2400" y="2725" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">diretti</text>
+<rect x="70" y="2820" width="2460" height="480" rx="28" fill="#dbe7fd" stroke="#968fcd" stroke-width="2"/>
+<text x="98" y="2854" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#5a6ea0">DATA LAYER</text>
+<line x1="300" y1="2770" x2="300" y2="2910" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="500" y1="2770" x2="500" y2="2910" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="700" y1="2770" x2="700" y2="2910" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="800" y1="2770" x2="800" y2="2910" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="140" y="2910" width="720" height="160" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="500.0" y="2964.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">Repository JPA (4)</text>
+<text x="500.0" y="3020.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">Building · InterventionOption · Type · Run</text>
+<rect x="930" y="2910" width="740" height="160" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1300.0" y="2964.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">Dominio</text>
+<text x="1300.0" y="3020.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">Building · Option/Type · Run · Provenance</text>
+<rect x="1740" y="2910" width="720" height="160" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="2100.0" y="2964.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">PostgreSQL</text>
+<text x="2100.0" y="3020.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">Flyway V1/V2 · H2 nei test</text>
+<line x1="860" y1="2990" x2="930" y2="2990" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="1670" y1="2990" x2="1740" y2="2990" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1643.0" y="2948" width="124" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1705" y="2965" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">persiste</text>
+<rect x="140" y="3120" width="720" height="120" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="500.0" y="3154.0" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">DemoDataLoader</text>
+<text x="500.0" y="3210.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">100 edifici · 300 interventi · SYNTHETIC</text>
+<line x1="860" y1="3180" x2="2100" y2="3180" stroke="#6b63a0" stroke-width="3"/>
+<line x1="2100" y1="3180" x2="2100" y2="3070" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<rect x="1386.0" y="3148" width="228" height="34" rx="8" fill="#f3efff" opacity="0.92"/>
+<text x="1500" y="3165" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">semina dati demo</text>
+<rect x="70" y="3360" width="2460" height="200" rx="28" fill="#eee8ff" stroke="#968fcd" stroke-width="2"/>
+<text x="98" y="3394" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#5a6ea0">DEPLOY</text>
+<rect x="140" y="3420" width="660" height="110" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="470.0" y="3449.0" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">Docker multi-stage</text>
+<text x="470.0" y="3505.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">frontend → static/ nel JAR</text>
+<rect x="900" y="3420" width="760" height="110" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="1280.0" y="3449.0" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">JAR unico + SpaForward</text>
+<text x="1280.0" y="3505.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">backend serve API e SPA</text>
+<rect x="1760" y="3420" width="700" height="110" rx="22" fill="#ffffff" stroke="#968fcd" stroke-width="3"/>
+<text x="2110.0" y="3449.0" font-family="DejaVu Sans, sans-serif" font-size="30" font-weight="bold" fill="#262240" text-anchor="middle" dominant-baseline="middle">Render · profilo demo</text>
+<text x="2110.0" y="3505.0" font-family="DejaVu Sans Mono, monospace" font-size="23" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">health /api/scenarios/ping</text>
+<line x1="800" y1="3475" x2="900" y2="3475" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<line x1="1660" y1="3475" x2="1760" y2="3475" stroke="#6b63a0" stroke-width="3" marker-end="url(#arr)"/>
+<text x="1300.0" y="3620" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">Verificato sul codice (sola lettura), aggiornato il 20/12/2026. Su TEPO main la catena completa è integrata; le correzioni dell'audit (branch fix/audit-closure) sono da reintegrare.</text>
+<text x="1300.0" y="3672" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">Non nel diagramma: test (125 backend su main; suite frontend sul branch di integrazione), CI GitHub Actions, OpenApiConfig/Swagger runtime, CORS, GlobalExceptionHandler.</text>
+<text x="1300.0" y="3724" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">Su main gli endpoint di scrittura sono ancora pubblici: token amministratore e oas3.yaml sono implementati e verificati in CI</text>
+<text x="1300.0" y="3776" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="normal" fill="#605c80" text-anchor="middle" dominant-baseline="middle">sul branch fix/audit-closure, reintegrazione pendente. Sensitivity ignora i vincoli dello scenario oltre al budget.</text>
+</svg>
