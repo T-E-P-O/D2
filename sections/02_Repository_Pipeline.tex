@@ -28,7 +28,7 @@ TEPO/
 |   |   |   `-- resources/
 |   |   |       |-- application.yaml  # Configurazione profili e timeout
 |   |   |       `-- db/migration/     # Migrazioni Flyway (V1, V2)
-|   |   `-- test/java/it/unitn/tepo/  # Suite test backend (138 test)
+|   |   `-- test/java/it/unitn/tepo/  # Suite test backend (125 test su main)
 |   |-- Dockerfile                 # Immagine multi-stage backend (Maven + JRE 21)
 |   `-- pom.xml                    # Gestione dipendenze Maven e OR-Tools native
 |-- frontend/                      # Client Web SPA (React 18 + TypeScript + Vite)
@@ -39,7 +39,7 @@ TEPO/
 |   |   |-- pages/                 # 9 Viste operative (Dashboard, Mappa, ecc.)
 |   |   |-- services/              # Client API REST tipizzato e store sessione
 |   |   |-- styles/                # Token grafici del design system civico
-|   |   |-- test/                  # Suite test frontend Vitest (70 test)
+|   |   |-- test/                  # Suite test frontend Vitest (branch di integrazione)
 |   |   |-- main.tsx               # Entry point e routing applicativo SPA
 |   |   `-- types.ts               # Contratti TypeScript condivisi
 |   |-- Dockerfile                 # Immagine multi-stage frontend (Vite + Nginx)
@@ -53,10 +53,12 @@ TEPO/
 |-- docker-compose.yaml            # Orchestrazione locale (db + backend + frontend)
 |-- Dockerfile                     # Immagine unificata multi-servizio per cloud
 |-- README.md                      # Documentazione tecnica generale e badge di CI
-|-- oas3.yaml                      # Specifica OpenAPI generata dal codice in CI
+|-- oas3.yaml                      # Specifica OpenAPI generata in CI (branch fix/audit-closure)
 |-- docker-entrypoint.sh           # Avvio container unificato
 `-- render.yaml                    # Blueprint Infrastructure-as-Code per Render
 \end{lstlisting}
+
+\textbf{Stato di integrazione (20/12/2026).} L'albero e la pipeline descritti in questa sezione corrispondono al branch di integrazione \texttt{fix/audit-closure} (tip \texttt{4a49250}, verificato in CI). Su \texttt{main} (\texttt{1123282}) la catena applicativa completa è integrata tramite la PR \#40, mentre workflow CI, file di deploy, specifica \texttt{oas3.yaml}, suite di test frontend e correzioni dell'audit (protezione delle scritture, errori RFC 7807) attendono la reintegrazione dal branch di integrazione.
 
 \subsection{Strategia di Branching e Convenzioni di Versione}
 Per garantire l'integrità del ramo principale di produzione (\texttt{main}) e favorire lo sviluppo concorrente e tracciabile, il team ha adottato una strategia di branching basata su \emph{Feature Branching} con revisione formale tramite Pull Request (PR) e verifica automatica in CI.
@@ -121,7 +123,7 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
         };
         \node[stage] (f1) at (3.8, -2.15) {Checkout Repository \& Setup Node.js 24};
         \node[stage] (f2) at (3.8, -2.95) {Installazione Deterministica Dipendenze (\texttt{npm ci})};
-        \node[stage] (f3) at (3.8, -3.75) {Esecuzione 69 Test Unitari e Viste (\texttt{npm test})};
+        \node[stage] (f3) at (3.8, -3.75) {Esecuzione Suite Vitest e Viste (\texttt{npm test})};
         \node[stage] (f4) at (3.8, -4.55) {Compilazione e Type Check (\texttt{npm run build})};
 
         % Bottom Node: Deploy Job
@@ -156,7 +158,7 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
 La Figura~\ref{fig:pipeline_ci} riassume il flusso, articolato in due job di test indipendenti e un job di deploy dipendente dal loro successo:
 \begin{enumerate}[leftmargin=1.5em, itemsep=0.3em]
     \item \textbf{\texttt{test-backend}}: Esegue in un ambiente pulito \texttt{ubuntu-latest} configurato con Eclipse Temurin JDK 21. Compila il sorgente Java, inizializza le librerie native C++ di Google OR-Tools ed esegue la suite completa di 125 test automatici (unitari, di regressione, parità solver e integrazione web).
-    \item \textbf{\texttt{test-frontend}}: Opera in ambiente \texttt{ubuntu-latest} con runtime Node.js 24. Installa in modo deterministico le dipendenze tramite \texttt{npm ci}, esegue i 69 test automatici con Vitest e React Testing Library, e infine compila il bundle statico di produzione verificando l'assenza di errori di sintassi o violazioni di tipo TypeScript.
+    \item \textbf{\texttt{test-frontend}}: Opera in ambiente \texttt{ubuntu-latest} con runtime Node.js 24. Installa in modo deterministico le dipendenze tramite \texttt{npm ci}, esegue la suite automatica con Vitest e React Testing Library (70 test sul branch di integrazione), e infine compila il bundle statico di produzione verificando l'assenza di errori di sintassi o violazioni di tipo TypeScript.
     \item \textbf{\texttt{deploy}}: Condizionato al superamento con esito positivo di entrambi i job di test e vincolato ai soli commit integrati sul ramo \texttt{main}. Invia una richiesta HTTP POST all'URL segreto del deploy hook della piattaforma Render, innescando la ricompilazione e la pubblicazione automatica in cloud dell'immagine Docker aggiornata, con aggiornamento progressivo dell'istanza.
 \end{enumerate}
 
