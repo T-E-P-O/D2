@@ -38,7 +38,7 @@ Il componente \texttt{GlobalExceptionHandler} intercetta le eccezioni applicativ
   "timestamp": "2026-12-18T20:30:00.123Z"
 }
 \end{lstlisting}
-Le scritture che modificano il catalogo (import CSV) e i metodi distruttivi richiedono l'intestazione \texttt{X-Admin-Token} con il token amministratore configurato sul server (variabile \texttt{TEPO\_ADMIN\_TOKEN}); senza token configurato gli import sono disabilitati. Letture, ottimizzazione, analisi di sensibilita e proposta AI restano pubbliche perche non modificano il catalogo. La specifica OpenAPI di consegna e il file \texttt{oas3.yaml} nella radice del repository TEPO, generato dal codice in CI; l'interfaccia Swagger e disabilitata nel profilo demo.
+La protezione delle scritture che modificano il catalogo (import CSV) e dei metodi distruttivi tramite intestazione \texttt{X-Admin-Token} (variabile \texttt{TEPO\_ADMIN\_TOKEN}; senza token configurato gli import sono disabilitati) è implementata e verificata in CI sul branch di integrazione \texttt{fix/audit-closure}; la sua reintegrazione su \texttt{main} è pendente, quindi su \texttt{main} le scritture restano al momento pubbliche. Letture, ottimizzazione, analisi di sensibilita e proposta AI restano pubbliche perche non modificano il catalogo. La specifica OpenAPI \texttt{oas3.yaml} è generata dal codice in CI sul medesimo branch; su \texttt{main} la specifica è esposta a runtime da \texttt{/v3/api-docs} con interfaccia Swagger, disabilitata nel profilo demo sul branch di integrazione.
 Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV gestisce inoltre alcuni errori con risposte \texttt{400} dedicate.
 
 \subsection{Elenco Dettagliato degli Endpoint API}
@@ -297,7 +297,7 @@ Oltre agli elenchi, il catalogo espone il dettaglio per identificativo e le tipo
     \item \textbf{Metodo e URI:} \texttt{GET /api/intervention-types} --- elenco delle tipologie di intervento con parametri tipici.
     \item \textbf{Metodo e URI:} \texttt{GET /api/runs} --- elenco delle esecuzioni di ottimizzazione registrate (audit), con \texttt{GET /api/runs/\{id\}} per il dettaglio e \texttt{GET /api/runs/scenario/\{scenarioId\}} per lo storico di uno scenario.
 \end{itemize}
-L'elenco completo e autoritativo delle 20 operazioni REST (16 percorsi) e la specifica OpenAPI \texttt{oas3.yaml} nella radice del repository TEPO, generata dal codice in CI a ogni modifica.
+L'elenco completo e autoritativo delle 20 operazioni REST (16 percorsi) è la specifica OpenAPI \texttt{oas3.yaml}, generata dal codice in CI sul branch di integrazione; su \texttt{main} la stessa specifica è esposta a runtime da \texttt{/v3/api-docs}.
 
 \subsubsection{Ingestione e Validazione Dati CSV}
 
