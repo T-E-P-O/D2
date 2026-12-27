@@ -30,7 +30,7 @@ I codici \texttt{201 Created} e \texttt{422 Unprocessable Entity} non sono attua
 Il componente \texttt{GlobalExceptionHandler} intercetta le eccezioni applicative di tipo \texttt{IllegalArgumentException}, \texttt{IllegalStateException}, \texttt{RuntimeException} e i corpi JSON non leggibili, restituendo risposte \texttt{ProblemDetail} conformi a RFC 7807 con campi \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}, piu la proprieta \texttt{timestamp}. Le richieste con campi obbligatori assenti o non validi (candidati, obiettivo, budget, coppie di vincoli) sono respinte con \texttt{400} prima dell'esecuzione del solver. La struttura effettiva è:
 \begin{lstlisting}[caption={Struttura JSON restituita dal gestore degli errori.}]
 {
-  "type": "https://tepobozza.onrender.com/problems/400",
+  "type": "https://tepo.onrender.com/problems/400",
   "title": "Richiesta non valida",
   "status": 400,
   "detail": "candidateOptionIds obbligatorio e non vuoto",
