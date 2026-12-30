@@ -2,9 +2,11 @@
 \label{sec:tracciabilita_conclusioni}
 
 \subsection{Matrice di Tracciabilità dei Requisiti (D1 vs D2)}
-A coronamento del processo di ingegneria del software orientato alle specifiche, la Tabella~\ref{tab:matrice_tracciabilita_finale} documenta la chiusura del cerchio di tracciabilità: ogni Requisito Funzionale (RF-01--RF-19) e Requisito Non Funzionale (RNF-01--RNF-12) della baseline D1, con gli identificativi stabili definiti in D1, trova corrispondenza nella User Story di riferimento, nell'epica di sviluppo, nel modulo software implementato, nell'endpoint REST esposto e nella relativa suite di test automatizzati. Lo stato dichiara onestamente le coperture parziali e i debiti aperti (CH-TEPO-05, CH-TEPO-11).
+A coronamento del processo di ingegneria del software orientato alle specifiche, la Tabella~\ref{tab:matrice_tracciabilita_finale} documenta la chiusura del cerchio di tracciabilità: ogni Requisito Funzionale (RF-01--RF-19) e Requisito Non Funzionale (RNF-01--RNF-12) della baseline D1, con gli identificativi stabili definiti in D1, trova corrispondenza nella User Story di riferimento, nell'epica di sviluppo, nel modulo software implementato, nell'endpoint REST esposto e nella relativa suite di test automatizzati. Lo stato dichiara onestamente le coperture parziali e i debiti aperti (CH-TEPO-05, CH-TEPO-11). Le User Story degli sprint (Sez.~\ref{sec:processo_sviluppo_sprint}) mantengono la numerazione compatta D2: la loro corrispondenza con gli identificativi stabili D1 è riportata nella Tabella~\ref{tab:mapping_d2_d1}.
 
 \clearpage
+\fancyfoot[C]{}
+\AddToHook{shipout/foreground}[matrixpage]{\put(0,0){\makebox[\paperwidth][r]{\raisebox{\dimexpr1.3cm-\paperheight\relax}[0pt][0pt]{\small\thepage}}}}
 \pdfpagewidth=297mm
 \pdfpageheight=210mm
 \paperwidth=297mm
@@ -20,9 +22,9 @@ A coronamento del processo di ingegneria del software orientato alle specifiche,
 \setlength{\headwidth}{\textwidth}
 \setlength{\footskip}{1.2cm}
 \begingroup
-\footnotesize
-\setlength{\tabcolsep}{3.0pt}
-\renewcommand{\arraystretch}{1.02}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{0.95}
 \begin{longtable}{@{} >{\centering\arraybackslash}p{1.7cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.1cm} >{\RaggedRight\arraybackslash}p{5.0cm} >{\RaggedRight\arraybackslash}p{5.65cm} >{\RaggedRight\arraybackslash}p{5.85cm} >{\centering\arraybackslash}p{1.9cm} @{}}
 \caption{Matrice di tracciabilità end-to-end tra requisiti di D1 e realizzazione in D2.} \label{tab:matrice_tracciabilita_finale} \\
 \toprule
@@ -51,7 +53,7 @@ RF-08 & US-05 & EP-02 & \texttt{ScenarioBuilder} (selezione candidati) & \texttt
 RF-09 & US-07 & EP-03 & \texttt{OrToolsSolver}, \texttt{OptimizationService} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{OrToolsSolverTest.java} & Coperto \\
 RF-10 & US-08 & EP-03 & \texttt{ResultPage} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ResultPage.test.tsx} & Coperto \\
 RF-11 & US-09 & EP-03 & \texttt{ExplanationService}, \texttt{ResultPage} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ExplanationReasonCodeTest.java} & Coperto \\
-RF-12 & US-10 & EP-03 & \texttt{AuditController}, \texttt{ProblemHasher} & \texttt{GET /api/runs}, \texttt{GET /api/runs/\{id\}}, \texttt{GET /api/runs/scenario/\{scenarioId\}} & \texttt{SolverParityTest.java} & Parziale: storico presente, snapshot non immutabile (CH-TEPO-05) \\
+RF-12 & US-10 & EP-03 & \texttt{AuditController}, \texttt{ProblemHasher} & \texttt{GET /api/runs}, \texttt{GET /api/runs/\{id\}}, \texttt{GET /api/runs/scenario/\{scenarioId\}} & \texttt{SolverEdgeCaseTest.java} (solo hash) & Parziale: storico presente, endpoint non coperti da test dedicati, snapshot non immutabile (CH-TEPO-05) \\
 RF-13 & US-11 & EP-04 & \texttt{scenarioStore.ts} (slot A/B) & Persistenza locale nel browser & \texttt{scenarioStore.test.ts} & Coperto \\
 RF-14 & US-12 & EP-04 & \texttt{ComparePage} & Confronto lato client (delta B$-$A) & \texttt{ComparePage.test.tsx} & Coperto \\
 RF-15 & US-13 & EP-04 & \texttt{SensitivityService}, \texttt{SensitivityPage} & \texttt{POST /api/sensitivity/\{scenarioId\}/budget} & \texttt{SensitivityServiceTest.java} & Parziale: sweep sul solo budget, vincoli dello scenario non applicati \\
@@ -63,7 +65,7 @@ RF-19 & US-17 & EP-01 & \texttt{DataProvenance}, etichette di provenienza & Camp
 RNF-01 & -- & EP-03 & Architettura a strati (api/application/domain/optimization) & -- & Test di integrazione & Coperto \\
 RNF-02 & US-07 & EP-03 & \texttt{OrToolsSolver} (tie-break canonico a 4 passi) & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{SolverParityTest.java}, \texttt{SolverRandomizedParityTest.java} & Coperto \\
 RNF-03 & US-07 & EP-03 & Timeout solver 10s/3s/1s per passo & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{OrToolsSolverTest.java} & Parziale: soglie configurate, benchmark formale non eseguito \\
-RNF-04 & US-10 & EP-03 & \texttt{OptimizationRunRepository} (PostgreSQL), hash canonico & \texttt{GET /api/runs*} & \texttt{SolverParityTest.java} & Parziale (CH-TEPO-05) \\
+RNF-04 & US-10 & EP-03 & \texttt{OptimizationRunRepository} (PostgreSQL), hash canonico & \texttt{GET /api/runs*} & \texttt{SolverEdgeCaseTest.java} (solo hash) & Parziale (CH-TEPO-05; nessun test su persistenza e storico) \\
 RNF-05 & US-09 & EP-03 & \texttt{ExplanationService} (9 codici motivo) & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ExplanationReasonCodeTest.java} & Coperto \\
 RNF-06 & US-14 & EP-05 & \texttt{RuleBasedAiAssistant}, fallback da LLM & \texttt{POST /api/ai/propose} & \texttt{LlmAiAssistantTest.java} & Coperto \\
 RNF-07 & US-16 & EP-01 & CSS responsive, doppio registro & -- & \texttt{shell.test.tsx} & Coperto (verifica manuale) \\
@@ -73,12 +75,82 @@ RNF-10 & US-10 & EP-03 & \texttt{OptimizationRun} (snapshotId = scenarioId) & \t
 RNF-11 & US-05 & EP-02 & Percorso decisionale guidato (ScenarioBuilder) & -- & \texttt{ScenarioBuilder.test.tsx} & Parziale: prova di usabilita con utenti non eseguita (CH-TEPO-11) \\
 RNF-12 & US-17 & EP-01 & \texttt{DataProvenance} (REAL/SYNTHETIC/MIXED) & Endpoint di catalogo & \texttt{BuildingsPage.test.tsx} & Coperto \\
 \end{longtable}
-\vbox to 0pt{\vss\noindent\hbox to \textwidth{\hfill\smash{\raisebox{-1.2cm}{\small\thepage}}\hfill}\vss}
 \endgroup
+\clearpage
+\RemoveFromHook{shipout/foreground}[matrixpage]
+\fancyfoot[C]{\small\thepage}
 \restoregeometry
 \pdfpagewidth=210mm
 \pdfpageheight=297mm
 
+\noindent\footnotesize\textit{Nota alla Tabella~\ref{tab:matrice_tracciabilita_finale}:} tutti i test elencati risultano presenti nel repository TEPO: 125 test backend e 69 frontend verificati in CI su \texttt{main} (30/12/2026); sul branch di integrazione \texttt{fix/audit-closure}, in attesa di reintegro con la PR~\#70, la suite frontend conta 70 test e quella backend 138 test eseguiti (1 saltato). Non è disponibile un report di copertura, quindi la percentuale non è dichiarata (cfr. Sez.~\ref{sec:processo_sviluppo_sprint}). La copertura di RNF-04 e RF-12 è parziale: \texttt{SolverEdgeCaseTest.java} verifica la stabilità dell'hash canonico, ma nessun test copre la persistenza dello storico o gli endpoint \texttt{/api/runs}; il test \texttt{DatabaseUrlEnvironmentPostProcessorTest.java} (5 casi) verifica la normalizzazione dell'URL di connessione, non il repository delle esecuzioni.
+
+\clearpage
+\subsection{Corrispondenza tra la Numerazione Compatta D2 e la Baseline D1}
+\label{sec:mapping_d2_d1}
+
+La matrice di tracciabilità e la Sezione~\ref{sec:epiche_backlog} adottano gli identificativi stabili della baseline D1 (19 RF, 12 RNF, 17 US). Il D2 ha adottato in fase di pianificazione una numerazione compatta (12 RF, 4 RNF e 15 US), ancora usata nella Sezione~\ref{sec:processo_sviluppo_sprint} per le User Story degli sprint: per evitare ambiguità di lettura, la Tabella~\ref{tab:mapping_d2_d1} esplicita la corrispondenza formale tra i due sistemi di identificazione. La matrice copre l'intera baseline D1; le coperture parziali e i debiti aperti sono indicati nella colonna Stato.
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{longtable}{@{} >{\centering\arraybackslash}p{1.3cm} >{\RaggedRight\arraybackslash}p{3.8cm} >{\centering\arraybackslash}p{1.9cm} >{\RaggedRight\arraybackslash}p{4.4cm} >{\RaggedRight\arraybackslash}p{3.3cm} @{}}
+\caption{Mapping formale tra gli identificatori compatti del D2 e la baseline D1.}
+\label{tab:mapping_d2_d1} \\
+\toprule
+\textbf{ID D2} & \textbf{Significato D2} & \textbf{ID D1} & \textbf{Significato D1} & \textbf{Note} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{{\bfseries \tablename\ \thetable{} -- continua dalla pagina precedente}} \\
+\toprule
+\textbf{ID D2} & \textbf{Significato D2} & \textbf{ID D1} & \textbf{Significato D1} & \textbf{Note} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{5}{@{}l}{\textbf{Requisiti funzionali}}\\
+RF-01 & Catalogo edifici & RF-01 & Consultazione del catalogo degli edifici & Corrispondenza diretta. \\
+RF-02 & Catalogo interventi & RF-03 & Consultazione del catalogo degli interventi & Accorpa anche RF-04 (ricerca, filtri e ordinamento). \\
+RF-03 & Configurazione scenario & RF-06 (+ RF-08) & Configurazione scenario (+ selezione candidati) & Accorpa RF-08. \\
+RF-04 & Vincoli scenario & RF-07 & Definizione dei vincoli dello scenario & Corrispondenza diretta. \\
+RF-05 & Ottimizzazione CP-SAT & RF-09 & Esecuzione dell'ottimizzazione & Corrispondenza diretta. \\
+RF-06 & Spiegazioni e dossier & RF-11 (+ RF-10) & Spiegazione deterministica (+ visualizzazione risultati) & Accorpa RF-10 (\texttt{ResultPage}). \\
+RF-07 & Audit, hash e storico & RF-12 (+ RNF-04) & Storico delle esecuzioni (+ tracciabilità) & Accorpa la tracciabilità di RNF-04. \\
+RF-08 & Cartografia & RF-02 & Visualizzazione geografica degli edifici & Corrispondenza diretta. \\
+RF-09 & Confronto A/B & RF-14 (+ RF-13) & Confronto tra due scenari (+ scenari salvati) & Accorpa RF-13 (slot A/B e what-if). \\
+RF-10 & Sensibilità sul budget & RF-15 & Analisi di sensibilità sul budget & Corrispondenza diretta. \\
+RF-11 & Assistente AI e fallback & RF-16 + RF-17 & Proposta assistita + approvazione umana & Accorpa entrambi i requisiti AI. \\
+RF-12 & Import CSV & RF-05 & Importazione di dati di catalogo da CSV & Corrispondenza diretta. \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Requisiti non funzionali}}\\
+RNF-01 & Accessibilità e temi & RNF-08 (+ RF-18) & Accessibilità (+ registro e stampa) & Riclassifica parte di RF-18. \\
+RNF-02 & Stampa ed esportazione & RF-18 (parte) & Stampa della relazione & In D1 la stampa è un RF, non un RNF. \\
+RNF-03 & Determinismo del solver & RNF-02 & Determinismo e riproducibilità & Corrispondenza semantica. \\
+RNF-04 & Tracciabilità e audit & RNF-04 & Tracciabilità e auditabilità delle decisioni & Corrispondenza diretta. \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{User story}}\\
+US-01 & Catalogo edifici & US-01 & Catalogo edifici & Corrispondenza diretta. \\
+US-02 & Catalogo interventi & US-03 & Consultazione e ricerca degli interventi & Corrispondenza semantica. \\
+US-03 & Configurazione scenario & US-05 + US-06 & Configurazione scenario + vincoli & Accorpa entrambe le US. \\
+US-04 & Risoluzione ottima CP-SAT & US-07 & Esecuzione dell'ottimizzazione & Corrispondenza semantica. \\
+US-05 & Spiegazioni deterministiche & US-09 (+ US-08) & Spiegazioni (+ dossier di risultato) & Accorpa US-08. \\
+US-06 & Confronto A/B what-if & US-11 + US-12 & Salvataggio A/B + confronto & Accorpa entrambe le US. \\
+US-07 & Sensibilità sul budget & US-13 & Analisi di sensibilità sul budget & Corrispondenza diretta. \\
+US-08 & Cartografia & US-02 & Visualizzazione geografica & Corrispondenza diretta. \\
+US-09 & Dashboard e shell & --- & Nessuna US equivalente & Nuova US del D2; copre shell e badge DEMO. \\
+US-10 & Import CSV & US-04 & Importazione di edifici da CSV & Corrispondenza semantica. \\
+US-11 & Assistente AI HITL & US-14 (+ US-15) & Proposta AI (+ approvazione umana) & Accorpa US-15. \\
+US-12 & Fallback rule-based & US-14 (AC-US14-02) & Fallback della proposta AI & È un criterio di accettazione, non una US autonoma. \\
+US-13 & Accessibilità e temi & US-16 (+ RNF-08) & Registro e stampa (+ accessibilità) & Riclassifica parte di US-16. \\
+US-14 & Audit trail e hash & US-10 (+ RNF-04) & Storico delle esecuzioni & Corrispondenza semantica. \\
+US-15 & Esportazione e stampa & US-16 (parte) & Stampa della relazione & Parte di US-16. \\
+\end{longtable}
+\endgroup
+
+\clearpage
 \subsection{Analisi delle Variazioni e Raffinamenti Rispetto alla Baseline}
 Nel corso dello sviluppo incrementale, il confronto continuo con i vincoli tecnologici e con gli scenari d'uso reali ha portato all'introduzione di alcuni perfezionamenti ingegneristici rispetto alla bozza iniziale delineata nel D1:
 
@@ -100,7 +172,7 @@ Il progetto \textbf{TEPO} ha dimostrato la piena fattibilità e l'elevata effica
 L'adozione dello \emph{Specification-Driven Development} ha consentito al team di:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item Mantenere un allineamento rigoroso tra i requisiti espressi dall'Amministrazione di Trento e il codice sorgente distribuito in cloud;
-    \item Garantire la massima qualità del software attraverso una copertura di 125 test automatici per il backend su \texttt{main} e la suite frontend sul branch di integrazione (138 backend e 70 frontend verificati in CI sul branch \texttt{fix/audit-closure});
+    \item Garantire la massima qualità del software attraverso 125 test backend e 69 test frontend verificati in CI su \texttt{main}; il branch di integrazione \texttt{fix/audit-closure}, in attesa di reintegro con la PR~\#70, porta la suite a 138 test backend eseguiti (1 saltato) e 70 frontend verificati in CI;
     \item Offrire una soluzione decisionale sobria, trasparente, accessibile e deterministica fondata sul principio cardine: \emph{``L'AI propone, l'utente confronta, il Comune decide''}.
 \end{itemize}
 
