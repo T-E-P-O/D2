@@ -19,27 +19,29 @@ TEPO/
 |   |-- src/
 |   |   |-- main/
 |   |   |   |-- java/it/unitn/tepo/
-|   |   |   |   |-- ai/            # Assistente AI e fallback a regole
-|   |   |   |   |-- api/           # Controller REST e gestione eccezioni
+|   |   |   |   |-- ai/            # Assistente AI, fallback a regole, ai/llm/ provider
+|   |   |   |   |-- api/           # 9 controller REST e gestione eccezioni
 |   |   |   |   |-- application/   # Servizi applicativi e repository JPA
-|   |   |   |   |-- configuration/ # Configurazione Spring, CORS, SPA forward
+|   |   |   |   |-- configuration/ # Token admin, CORS, OpenAPI, SPA forward, demo
 |   |   |   |   |-- domain/        # Modello di dominio ed enumerazioni
 |   |   |   |   `-- optimization/  # Solver OR-Tools, spiegazioni, hasher
 |   |   |   `-- resources/
-|   |   |       |-- application.yaml  # Configurazione profili e timeout
-|   |   |       `-- db/migration/     # Migrazioni Flyway (V1, V2)
-|   |   `-- test/java/it/unitn/tepo/  # Suite test backend (125 test su main)
+|   |   |       |-- application.yaml       # Configurazione base e timeout solver
+|   |   |       |-- application-demo.yaml  # Profilo demo (dataset sintetico)
+|   |   |       `-- db/migration/          # Migrazioni Flyway V1--V4
+|   |   `-- test/java/it/unitn/tepo/  # Suite test backend (JUnit, contratto OpenAPI)
 |   |-- Dockerfile                 # Immagine multi-stage backend (Maven + JRE 21)
 |   `-- pom.xml                    # Gestione dipendenze Maven e OR-Tools native
 |-- frontend/                      # Client Web SPA (React 18 + TypeScript + Vite)
+|   |-- public/                    # Font e logo serviti staticamente
 |   |-- src/
-|   |   |-- components/            # Shell applicativa, navigazione, grafici SVG
+|   |   |-- components/            # Shell, grafici SVG, mappa, scenario, UI
 |   |   |-- hooks/                 # Custom React hooks (async, session, theme)
-|   |   |-- lib/                   # Funzioni pure di formattazione e derivazione
-|   |   |-- pages/                 # 9 Viste operative (Dashboard, Mappa, ecc.)
+|   |   |-- lib/                   # Navigazione, formattazione, provider AI, derivazioni
+|   |   |-- pages/                 # 10 viste in navigazione + pagina non trovato
 |   |   |-- services/              # Client API REST tipizzato e store sessione
-|   |   |-- styles/                # Token grafici del design system civico
-|   |   |-- test/                  # Suite test frontend Vitest (branch di integrazione)
+|   |   |-- styles/                # Token e fogli per pagina del design system civico
+|   |   |-- test/                  # Suite test frontend Vitest
 |   |   |-- main.tsx               # Entry point e routing applicativo SPA
 |   |   `-- types.ts               # Contratti TypeScript condivisi
 |   |-- Dockerfile                 # Immagine multi-stage frontend (Vite + Nginx)
@@ -50,15 +52,18 @@ TEPO/
 |   |-- test-backend.ps1           # Script collaudo backend via Docker (Windows/PowerShell)
 |   `-- test-backend.sh            # Script collaudo backend via Docker (Linux/macOS)
 |-- .env.example                   # Modello esplicativo delle variabili d'ambiente
+|-- .gitignore
+|-- CONTRIBUTING.md                # Regole di contribuzione
 |-- docker-compose.yaml            # Orchestrazione locale (db + backend + frontend)
 |-- Dockerfile                     # Immagine unificata multi-servizio per cloud
+|-- LICENSE                        # Licenza EUPL-1.2 del codice
 |-- README.md                      # Documentazione tecnica generale e badge di CI
-|-- oas3.yaml                      # Specifica OpenAPI generata in CI (branch fix/audit-closure)
+|-- oas3.yaml                      # Specifica OpenAPI 3 versionata (spec-first)
 |-- docker-entrypoint.sh           # Avvio container unificato
 `-- render.yaml                    # Blueprint Infrastructure-as-Code per Render
 \end{lstlisting}
 
-\textbf{Stato di integrazione (20/12/2026).} L'albero e la pipeline descritti in questa sezione corrispondono al branch di integrazione \texttt{fix/audit-closure} (tip \texttt{4a49250}, verificato in CI). Su \texttt{main} (\texttt{1123282}) la catena applicativa completa è integrata tramite la PR \#40, mentre workflow CI, file di deploy, specifica \texttt{oas3.yaml}, suite di test frontend e correzioni dell'audit (protezione delle scritture, errori RFC 7807) attendono la reintegrazione dal branch di integrazione.
+\textbf{Stato verificato (31/12/2026).} L'albero e la pipeline descritti in questa sezione sono stati rigenerati e verificati percorso per percorso sul ramo \texttt{main} del repository \texttt{T-E-P-O/TEPO} (albero verificato sul commit \texttt{8867748}; planner a timeline e correzione overscroll mergiati successivamente nella stessa giornata), che contiene prodotto, workflow CI, file di deploy, specifica \texttt{oas3.yaml}, suite di test backend e frontend, protezione delle scritture con token amministratore ed errori RFC 7807. Le dieci viste in navigazione sono Dashboard, Scenario, Risultato, Confronto, Sensibilità, Edifici, Interventi, Mappa, Import e Impostazioni AI. Lavori ancora in corso su rami separati (rimozione dei vincoli demo fissi, estensioni dell'assistente AI e delle configurazioni provider, gestione degli import salvati, stampa del portafoglio) non fanno parte di questo stato e sono dichiarati tra i debiti aperti nella Sezione~\ref{sec:tracciabilita_conclusioni}.
 
 \subsection{Strategia di Branching e Convenzioni di Versione}
 Per garantire l'integrità del ramo principale di produzione (\texttt{main}) e favorire lo sviluppo concorrente e tracciabile, il team ha adottato una strategia di branching basata su \emph{Feature Branching} con revisione formale tramite Pull Request (PR) e verifica automatica in CI.
@@ -115,7 +120,7 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
         };
         \node[stage] (b1) at (-3.8, -2.15) {Checkout Repository \& Setup JDK 21 (Temurin)};
         \node[stage] (b2) at (-3.8, -2.95) {Cache Dipendenze Maven (\texttt{\textasciitilde/.m2/repository})};
-        \node[stage] (b3) at (-3.8, -3.75) {Esecuzione 125 Test Unitari e Solver (\texttt{mvn -B clean test})};
+        \node[stage] (b3) at (-3.8, -3.75) {Esecuzione Suite Test Backend (	exttt{mvn -B clean test})};
 
         % Right Column: Frontend Job (Centered at x = +3.8)
         \node[jobheader, fill=cyan!15, draw=cyan!80] (frontend_job) at (3.8, -1.25) {
@@ -157,8 +162,8 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
 
 La Figura~\ref{fig:pipeline_ci} riassume il flusso, articolato in due job di test indipendenti e un job di deploy dipendente dal loro successo:
 \begin{enumerate}[leftmargin=1.5em, itemsep=0.3em]
-    \item \textbf{\texttt{test-backend}}: Esegue in un ambiente pulito \texttt{ubuntu-latest} configurato con Eclipse Temurin JDK 21. Compila il sorgente Java, inizializza le librerie native C++ di Google OR-Tools ed esegue la suite completa di 125 test automatici (unitari, di regressione, parità solver e integrazione web).
-    \item \textbf{\texttt{test-frontend}}: Opera in ambiente \texttt{ubuntu-latest} con runtime Node.js 24. Installa in modo deterministico le dipendenze tramite \texttt{npm ci}, esegue la suite automatica con Vitest e React Testing Library (70 test sul branch di integrazione), e infine compila il bundle statico di produzione verificando l'assenza di errori di sintassi o violazioni di tipo TypeScript.
+    \item \textbf{\texttt{test-backend}}: Esegue in un ambiente pulito \texttt{ubuntu-latest} configurato con Eclipse Temurin JDK 21. Compila il sorgente Java, inizializza le librerie native C++ di Google OR-Tools ed esegue la suite completa di test automatici (unitari, di regressione, parità solver, integrazione web e contratto OpenAPI), esportando inoltre la specifica generata a runtime come artefatto \texttt{oas3} per il confronto con \texttt{oas3.yaml} versionato.
+    \item \textbf{\texttt{test-frontend}}: Opera in ambiente \texttt{ubuntu-latest} con runtime Node.js 24. Installa in modo deterministico le dipendenze tramite \texttt{npm ci}, esegue la suite automatica con Vitest e React Testing Library, e infine compila il bundle statico di produzione verificando l'assenza di errori di sintassi o violazioni di tipo TypeScript.
     \item \textbf{\texttt{deploy}}: Condizionato al superamento con esito positivo di entrambi i job di test e vincolato ai soli commit integrati sul ramo \texttt{main}. Invia una richiesta HTTP POST all'URL segreto del deploy hook della piattaforma Render, innescando la ricompilazione e la pubblicazione automatica in cloud dell'immagine Docker aggiornata, con aggiornamento progressivo dell'istanza.
 \end{enumerate}
 

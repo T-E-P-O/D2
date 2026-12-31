@@ -24,20 +24,21 @@ Per adattarsi ai molteplici contesti d'uso della Pubblica Amministrazione, TEPO 
     \item \textbf{Tema Sala Operativa (Scuro ad Alto Contrasto):} Progettato per sessioni analitiche continuative e prolungate, riducendo l'affaticamento visivo dell'operatore tecnico attraverso sfondi antracite desaturati e bordi ad alta definizione.
 \end{itemize}
 
-\subsubsection{Conformità alle Linee Guida WCAG 2.1 Livello AA}
-L'interfaccia rispetta rigorosamente i requisiti internazionali di accessibilità web:
+\subsubsection{Accessibilità orientata a WCAG 2.1 Livello AA}
+L'interfaccia è progettata con obiettivo WCAG 2.1 AA. La conformità formale \textbf{non è certificata}: nel repository non è presente un audit di accessibilità eseguito con strumento nominato sulle viste, né una misurazione strumentale dei rapporti di contrasto. Le misure adottate nel codice, verificabili a ispezione, sono:
 \begin{enumerate}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Rapporto di Contrasto Cromatico:} Tutte le combinazioni di testo e sfondo garantiscono un contrasto minimo superiore a $4.5:1$ per il corpo del testo e a $3:1$ per gli elementi grafici interattivi e le intestazioni.
-    \item \textbf{Navigabilità Integrale da Tastiera:} L'intera applicazione è utilizzabile senza l'ausilio del mouse; l'ordine dei focus (\texttt{tabindex}) rispetta la gerarchia visiva ed evidenzia chiaramente l'elemento attivo tramite un anello di selezione (\emph{focus ring}) cromaticamente marcato.
+    \item \textbf{Rapporto di Contrasto Cromatico:} I token dei due temi sono scelti con obiettivo di contrasto almeno $4.5:1$ per il corpo del testo e $3:1$ per elementi grafici interattivi e intestazioni; il raggiungimento su ogni combinazione testo/sfondo non è stato misurato strumentalmente e resta da auditare.
+    \item \textbf{Navigabilità da Tastiera:} I controlli principali sono raggiungibili e operabili da tastiera (skip-link, menu contestuale con frecce/Home/End/Escape e restituzione del focus); l'ordine dei focus (\texttt{tabindex}) rispetta la gerarchia visiva ed evidenzia chiaramente l'elemento attivo tramite un anello di selezione (\emph{focus ring}) cromaticamente marcato.
     \item \textbf{Compatibilità Screen Reader:} I pulsanti e i controlli interattivi sono corredati da etichette semantiche esplicite (\texttt{aria-label}, \texttt{aria-expanded}, \texttt{role="status"}), permettendo ai lettori di schermo di comunicare fedelmente lo stato delle elaborazioni e dei filtri attivi.
-    \item \textbf{Responsive Design:} Il layout adotta un'impostazione fluida garantita da Flexbox e CSS Grid, offrendo una fruizione ottimale da risoluzioni smartphone (320px) fino a monitor desktop ultrawide (1920px).
+    \item \textbf{Responsive Design:} Il layout adotta un'impostazione fluida con Flexbox e CSS Grid e fogli di stile dedicati alle risoluzioni ridotte; la verifica sistematica a zoom 200\% e su schermi piccoli fa parte dell'audit ancora da eseguire.
 \end{enumerate}
+Il \textbf{protocollo di audit} per dichiarare la conformità è: strumento automatico nominato (ad esempio axe-core) eseguito sulle dieci viste in navigazione in entrambi i temi, verifica manuale di percorso da tastiera e focus visibile, misurazione dei contrasti delle coppie testo/sfondo effettivamente usate, controllo a zoom 200\%, esiti e data registrati nel repository. Finché l'audit non è eseguito e registrato, la dicitura corretta è \emph{progettata con obiettivo WCAG 2.1 AA}, non \emph{conforme}; l'audit resta un debito aperto (Sezione~\ref{sec:tracciabilita_conclusioni}).
 
 \subsubsection{Tavolozza dei Comandi Rapidi (\texttt{CommandPalette})}
 Per massimizzare la produttività degli utenti esperti, la shell integra una tavolozza comandi attivabile globalmente tramite la combinazione di tasti \texttt{Ctrl+K} (oppure \texttt{Cmd+K} su macOS). Essa consente di ricercare istantaneamente qualsiasi edificio per nome o indirizzo, navigare verso le viste decisionali, commutare il tema visivo ed eseguire l'ottimizzazione senza distogliere le mani dalla tastiera.
 
 \subsection{Analisi Dettagliata delle Viste Operative dell'Applicazione}
-Il percorso decisionale di TEPO si articola in nove viste operative specializzate, analizzate di seguito con riferimento agli screenshot reali estratti dal sistema in esecuzione.
+Il percorso decisionale di TEPO si articola in dieci viste in navigazione (Dashboard, Scenario, Risultato, Confronto, Sensibilità, Edifici, Interventi, Mappa, Import, Impostazioni AI), analizzate di seguito con riferimento agli screenshot reali estratti dal sistema in esecuzione; per la vista Impostazioni AI non è incluso uno screenshot e il comportamento è descritto nella Sezione~\ref{sec:specifiche_web_api}.
 
 \subsubsection{1. Dashboard di Controllo}
 Costituisce la pagina iniziale del sistema. Espone un cruscotto sintetico con quattro indicatori chiave (KPI) sul patrimonio analizzato: numero totale di edifici (100), interventi disponibili (300), potenziale di risparmio energetico complessivo e scorciatoie per l'avvio immediato di una nuova ottimizzazione.
@@ -92,6 +93,15 @@ Le viste \texttt{BuildingsPage} (Figura~\ref{fig:screen_edifici}) e \texttt{Inte
     \end{subfigure}
     \caption{Viste di consultazione dei cataloghi comunali.}
     \label{fig:screens_cataloghi}
+\end{figure}
+
+Su righe intervento, righe edificio, elenco e marker della mappa e scenari salvati A/B il tasto destro apre un menu contestuale dell'applicazione (Figura~\ref{fig:screen_menu_contestuale}); le stesse azioni sono raggiungibili dal pulsante azioni su ogni riga o card, mentre su testo, campi di input e aree vuote resta il menu nativo del browser. Dal catalogo l'operatore aggiunge un intervento ai candidati, ne forza l'inclusione o lo esclude senza cambiare pagina: le azioni scrivono la bozza di scenario condivisa in sessione, lo \texttt{ScenarioBuilder} la carica con badge \emph{Forzato}/\emph{Escluso} e il payload di ottimizzazione porta \texttt{includeOptionIds}/\texttt{excludeOptionIds} al solver, che risponde con motivazione \texttt{ESCLUSO\_ESPLICITO} per le esclusioni. Il menu è navigabile da tastiera (frecce, Home/End, Escape con restituzione del focus) e rispetta \texttt{prefers-reduced-motion}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{img/menu-contestuale.png}
+    \caption{Menu contestuale su una riga intervento del catalogo demo (dati sintetici dichiarati): dettaglio edificio, aggiunta ai candidati, inclusione forzata, esclusione e mostra sulla mappa.}
+    \label{fig:screen_menu_contestuale}
 \end{figure}
 
 \subsubsection{4. Configurazione Scenario (\texttt{ScenarioBuilder})}
