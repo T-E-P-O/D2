@@ -2,16 +2,14 @@
 \label{sec:specifiche_web_api}
 
 \subsection{Standard Architetturale REST e Convenzioni di Sistema}
-Le Web API di TEPO costituiscono il contratto formale di interscambio tra il client web Single Page Application e i servizi applicativi di backend. L'interfaccia è progettata in stretta conformità ai principi dell'architettura \textbf{REST} (\emph{Representational State Transfer}) e rispetta le linee guida dello standard \textbf{OpenAPI 3.0}, esponendo documentazione interattiva generata a runtime mediante Swagger UI all'indirizzo locale:
-\begin{center}
-    \url{http://localhost:8080/swagger-ui.html}
-\end{center}
+Le Web API di TEPO costituiscono il contratto formale di interscambio tra il client web Single Page Application e i servizi applicativi di backend. L'interfaccia è progettata secondo i principi dell'architettura \textbf{REST} (\emph{Representational State Transfer}). Il contratto autoritativo è la specifica \textbf{OpenAPI 3.0.1} versionata in \texttt{oas3.yaml} nella radice del repository TEPO (approccio \emph{spec-first}): copre \textbf{22 operazioni} su 16 percorsi, esposte da \textbf{9 controller} (\texttt{Building}, \texttt{Intervention}, \texttt{Map}, \texttt{Scenario}, \texttt{Sensitivity}, \texttt{Ai}, \texttt{AiAdmin}, \texttt{Import}, \texttt{Audit}), ed è allineata alla specifica generata a runtime da un test di contratto in CI (\texttt{OpenApiContractTest}), che fallisce in caso di divergenza. In locale, fuori dal profilo demo, la documentazione interattiva Swagger UI è disponibile all'indirizzo \url{http://localhost:8080/swagger-ui.html} e la specifica generata a \texttt{/v3/api-docs}; nel profilo demo pubblico entrambe sono disabilitate e la specifica di consegna resta \texttt{oas3.yaml}. Gli esempi in questa sezione sono tratti dal dataset demo sintetico dichiarato (\texttt{DemoDataLoader}: edifici \texttt{BLD-001}--\texttt{BLD-100}, interventi \texttt{OPT-001} in poi) o etichettati come illustrativi; nessun esempio è presentato come dato reale del Comune.
 
 \subsubsection{Convenzioni sui Metodi HTTP e Risorse}
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item \textbf{URI Semantici:} Le risorse sono identificate da sostantivi al plurale (es. \texttt{/api/buildings}, \texttt{/api/interventions}), con nidificazione logica per operazioni subordinate (es. \texttt{/api/scenarios/\{id\}/optimize}).
     \item \textbf{Metodo \texttt{GET}:} Utilizzato esclusivamente per operazioni di lettura prive di effetti collaterali (idempotenti e sicure). Dove previsto, supporta parametri di query per filtri specifici (es. \texttt{buildingId} per gli interventi).
-    \item \textbf{Metodo \texttt{POST}:} Utilizzato per l'innesco di computazioni complesse (ottimizzazioni, sweep di sensibilità, elaborazione prompt AI) e per l'ingestione di flussi di dati (validazione e commit CSV).
+    \item \textbf{Metodo \texttt{POST}:} Utilizzato per l'innesco di computazioni complesse (ottimizzazioni, sweep di sensibilità, elaborazione prompt AI), per l'ingestione di flussi di dati (validazione e commit CSV) e per la creazione di edifici e interventi.
+    \item \textbf{Metodi \texttt{PUT} e \texttt{DELETE}:} Aggiornamento ed eliminazione di un edificio; insieme alle altre scritture del catalogo richiedono il token amministratore (sotto).
 \end{itemize}
 
 \subsubsection{Codici di Stato HTTP Utilizzati}
@@ -20,14 +18,17 @@ Il sistema adotta i seguenti codici di stato del protocollo HTTP:
     \item \textbf{\texttt{200 OK}:} Richiesta elaborata con successo; payload JSON restituito nel corpo della risposta.
     \item \textbf{\texttt{204 No Content}:} Operazione completata senza payload (es. eliminazione di un edificio).
     \item \textbf{\texttt{400 Bad Request}:} Errore di validazione della richiesta o parametri non validi.
-    \item \textbf{\texttt{404 Not Found}:} Identificativo di risorsa inesistente; nel codice attuale è usato dal CRUD degli edifici. Per run o interventi mancanti il fallback è \texttt{500}.
+    \item \textbf{\texttt{401 Unauthorized}:} Token amministratore mancante o errato su un'operazione protetta.
+    \item \textbf{\texttt{403 Forbidden}:} Scrittura disabilitata perché \texttt{TEPO\_ADMIN\_TOKEN} non è configurato sul server.
+    \item \textbf{\texttt{404 Not Found}:} Identificativo di edificio inesistente (dettaglio, aggiornamento, eliminazione). Per run o interventi mancanti il codice attuale solleva un'eccezione non mappata e risponde \texttt{500}: limite noto, dichiarato tra i debiti aperti.
     \item \textbf{\texttt{500 Internal Server Error}:} Anomalia imprevista o eccezione non gestita; il corpo riporta il messaggio dell'eccezione (e, nel fallback \texttt{RuntimeException}, anche il nome della classe).
+    \item \textbf{\texttt{503 Service Unavailable}:} Configurazione server incompleta per il salvataggio cifrato della chiave AI (master key assente).
 \end{itemize}
 
 I codici \texttt{201 Created} e \texttt{422 Unprocessable Entity} non sono attualmente utilizzati.
 
 \subsubsection{Formato degli Errori Gestiti (\texttt{GlobalExceptionHandler})}
-Il componente \texttt{GlobalExceptionHandler} intercetta le eccezioni applicative di tipo \texttt{IllegalArgumentException}, \texttt{IllegalStateException}, \texttt{RuntimeException} e i corpi JSON non leggibili, restituendo risposte \texttt{ProblemDetail} conformi a RFC 7807 con campi \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}, piu la proprieta \texttt{timestamp}. Le richieste con campi obbligatori assenti o non validi (candidati, obiettivo, budget, coppie di vincoli) sono respinte con \texttt{400} prima dell'esecuzione del solver. La struttura effettiva è:
+Il componente \texttt{GlobalExceptionHandler} intercetta le eccezioni applicative di tipo \texttt{IllegalArgumentException}, \texttt{IllegalStateException}, \texttt{RuntimeException}, gli errori di validazione \texttt{@Valid} e i corpi JSON non leggibili, restituendo risposte \texttt{ProblemDetail} conformi a RFC 7807 con campi \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail} e \texttt{instance}, piu la proprieta \texttt{timestamp}. Le richieste con campi obbligatori assenti o non validi (candidati, obiettivo, budget, coppie di vincoli) sono respinte con \texttt{400} prima dell'esecuzione del solver. La struttura effettiva è:
 \begin{lstlisting}[caption={Struttura JSON restituita dal gestore degli errori.}]
 {
   "type": "https://tepo.onrender.com/problems/400",
@@ -38,8 +39,7 @@ Il componente \texttt{GlobalExceptionHandler} intercetta le eccezioni applicativ
   "timestamp": "2026-12-18T20:30:00.123Z"
 }
 \end{lstlisting}
-La protezione delle scritture che modificano il catalogo (import CSV) e dei metodi distruttivi tramite intestazione \texttt{X-Admin-Token} (variabile \texttt{TEPO\_ADMIN\_TOKEN}; senza token configurato gli import sono disabilitati) è implementata e verificata in CI sul branch di integrazione \texttt{fix/audit-closure}; la sua reintegrazione su \texttt{main} è pendente, quindi su \texttt{main} le scritture restano al momento pubbliche. Letture, ottimizzazione, analisi di sensibilita e proposta AI restano pubbliche perche non modificano il catalogo. La specifica OpenAPI \texttt{oas3.yaml} è generata dal codice in CI sul medesimo branch; su \texttt{main} la specifica è esposta a runtime da \texttt{/v3/api-docs} con interfaccia Swagger, disabilitata nel profilo demo sul branch di integrazione.
-Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV gestisce inoltre alcuni errori con risposte \texttt{400} dedicate.
+Le scritture che modificano il catalogo e le impostazioni AI sono protette da \texttt{AdminTokenFilter} tramite intestazione \texttt{X-Admin-Token} (variabile \texttt{TEPO\_ADMIN\_TOKEN} sul server): creazione, aggiornamento ed eliminazione di edifici, creazione di interventi, validazione e commit dell'import CSV, salvataggio e verifica delle impostazioni AI. Senza token configurato queste operazioni sono disabilitate (\texttt{403}); con token mancante o errato rispondono \texttt{401}. Letture, ottimizzazione, analisi di sensibilità, proposta AI e stato AI restano pubblici perché non modificano il catalogo. Non esiste un login utente: l'identità operatore è il solo token amministratore di backoffice, e l'introduzione di account resta un debito aperto dichiarato. L'importazione CSV gestisce inoltre alcuni errori con risposte \texttt{400} dedicate (anteprima con errori per riga).
 
 \subsection{Elenco Dettagliato degli Endpoint API}
 
@@ -65,70 +65,24 @@ Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV
     \item \textbf{Metodo e URI:} \texttt{POST /api/scenarios/\{id\}/optimize}
     \item \textbf{Descrizione:} Innesca la risoluzione matematica esatta del portafoglio ottimo con Google OR-Tools CP-SAT, applicando il tie-break canonico a 4 passi e calcolando le spiegazioni deterministiche.
     \item \textbf{Parametri Path:} \texttt{id} (String) --- Identificativo univoco dello scenario.
-    \item \textbf{Corpo della Richiesta (\texttt{OptimizeRequest}):}
+    \item \textbf{Corpo della Richiesta (\texttt{OptimizeRequest}, esempio sintetico da \texttt{oas3.yaml}):}
 \begin{lstlisting}
 {
-  "budgetCents": 50000000,
+  "budgetCents": 20000000,
   "objective": "ENERGY_SAVING",
-  "candidateOptionIds": [
-    "opt-bld-001-led", "opt-bld-001-hvac", "opt-bld-002-pv", "opt-bld-003-ins"
-  ],
-  "incompatibilities": [
-    ["opt-bld-001-led", "opt-bld-001-hvac"]
-  ],
-  "prerequisites": [
-    ["opt-bld-002-pv", "opt-bld-003-ins"]
-  ],
-  "maxNumber": 2,
-  "maxNumberOptionIds": ["opt-bld-001-led", "opt-bld-002-pv", "opt-bld-003-ins"]
+  "candidateOptionIds": ["OPT-001", "OPT-002", "OPT-021"],
+  "includeOptionIds": ["OPT-001"],
+  "excludeOptionIds": []
 }
 \end{lstlisting}
-    \item \textbf{Risposta HTTP 200 (\texttt{OptimizationResult}):}
-\begin{lstlisting}
-{
-  "runId": "run-f47ac10b-58cc-4372-a567-0e02b2c3d479",
-  "problemHash": "8f4a13b29c5e6d7a1e0b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f",
-  "selectedOptionsId": ["opt-bld-002-pv", "opt-bld-003-ins"],
-  "excludedOptionsId": ["opt-bld-001-led", "opt-bld-001-hvac"],
-  "totalInvestmentCents": 48500000,
-  "remainingBudgetCents": 1500000,
-  "objectiveValue": 128450,
-  "totalEnergySavingScaled": 128450,
-  "totalEconomicSavingCents": 3468150,
-  "totalCo2ReductionScaled": 44957500,
-  "solverStatus": "OPTIMAL",
-  "optimalityProven": true,
-  "canonicalTieBreakCompleted": true,
-  "explanations": [
-    {
-      "optionId": "opt-bld-001-led",
-      "reasonCode": "ESCLUSO_BUDGET_RESIDUO",
-      "message": "Non può essere aggiunta a questo piano senza modificare altre selezioni."
-    },
-    {
-      "optionId": "opt-bld-001-hvac",
-      "reasonCode": "ESCLUSO_BUDGET_RESIDUO",
-      "message": "Non può essere aggiunta a questo piano senza modificare altre selezioni."
-    },
-    {
-      "optionId": "opt-bld-002-pv",
-      "reasonCode": "SELEZIONATO",
-      "message": "Selezionato perché contribuisce all'obiettivo scelto e rispetta budget e vincoli dello scenario."
-    },
-    {
-      "optionId": "opt-bld-003-ins",
-      "reasonCode": "SELEZIONATO",
-      "message": "Selezionato perché contribuisce all'obiettivo scelto e rispetta budget e vincoli dello scenario."
-    }
-  ]
-}
-\end{lstlisting}
+    \item \textbf{Campi facoltativi:} \texttt{incompatibilities} e \texttt{prerequisites} (coppie di identificativi), \texttt{maxNumber} con \texttt{maxNumberOptionIds} (limite di cardinalità su un sottoinsieme), \texttt{includeOptionIds} (inclusione forzata) ed \texttt{excludeOptionIds} (esclusione esplicita, motivazione \texttt{ESCLUSO\_ESPLICITO}). Inclusioni ed esclusioni devono riferirsi a candidati e non possono sovrapporsi: in caso contrario la richiesta è respinta con \texttt{400} prima del solver. Sono capacità del solver attivate dalle scelte dell'utente nello scenario; nessun vincolo demo fisso è imposto dal backend.
+    \item \textbf{Risposta HTTP 200 (\texttt{OptimizationResult}):} Oggetto con \texttt{runId}, \texttt{problemHash}, \texttt{selectedOptionsId}, \texttt{excludedOptionsId}, \texttt{totalInvestmentCents}, \texttt{remainingBudgetCents}, \texttt{objectiveValue}, totali energetici/economici/CO\textsubscript{2}, \texttt{solverStatus}, \texttt{optimalityProven}, \texttt{canonicalTieBreakCompleted} ed \texttt{explanations} (una motivazione deterministica per candidato, con \texttt{optionId}, \texttt{reasonCode} e \texttt{message}). I valori dipendono da catalogo e vincoli della richiesta e non sono riprodotti come esempio numerico.
 \end{itemize}
 
 \paragraph{3. Recupero Esecuzione da Audit Trail}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Metodo e URI:} \texttt{GET /api/runs/\{id\}} (e \texttt{GET /api/runs/scenario/\{scenarioId\}})
-    \item \textbf{Descrizione:} Restituisce la run memorizzata nel database per identificativo, con hash del problema, stato del solver, importi e campi JSON serializzati. La persistenza è best-effort: un errore di salvataggio viene registrato ma non propagato al chiamante.
+    \item \textbf{Descrizione:} Restituisce la run memorizzata nel database per identificativo, con hash del problema, stato del solver, importi, campi JSON serializzati e \texttt{snapshotId} dello snapshot immutabile del catalogo su cui il run è stato calcolato (migrazione V3): modifiche successive al catalogo non alterano la lettura del run. La persistenza è best-effort: un errore di salvataggio viene registrato ma non propagato al chiamante.
     \item \textbf{Risposta HTTP 200 (\texttt{OptimizationRun}):} Oggetto con i campi seguenti. L'endpoint \texttt{GET /api/runs/scenario/\{scenarioId\}} restituisce una lista di tali oggetti.
     \begin{itemize}[leftmargin=1.2em, itemsep=0.05em]
         \item identificativi e stato: \texttt{runId}, \texttt{scenarioId}, \texttt{problemHash}, \texttt{snapshotId}, \texttt{objective}, \texttt{solverStatus}, \texttt{optimalityProven}, \texttt{canonicalTieBreakCompleted};
@@ -147,62 +101,19 @@ Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Metodo e URI:} \texttt{POST /api/sensitivity/\{scenarioId\}/budget}
     \item \textbf{Descrizione:} Esegue una sequenza di ottimizzazioni lungo una griglia uniforme di punti di budget (da 3 a 51 punti), restituendo la curva dei benefici e la classificazione di stabilità degli interventi.
-    \item \textbf{Corpo della Richiesta (\texttt{SensitivityController.Request}):}
+    \item \textbf{Corpo della Richiesta (\texttt{SensitivityController.Request}, esempio sintetico da \texttt{oas3.yaml}):}
 \begin{lstlisting}
 {
-  "baseBudgetCents": 50000000,
+  "baseBudgetCents": 20000000,
   "objective": "ENERGY_SAVING",
-  "candidateOptionIds": ["opt-01", "opt-02", "opt-03", "opt-04", "opt-05"],
-  "points": 3,
+  "candidateOptionIds": ["OPT-001", "OPT-002", "OPT-021"],
+  "points": 11,
   "minFactor": 0.5,
   "maxFactor": 1.5
 }
 \end{lstlisting}
-    \item \textbf{Risposta HTTP 200 (\texttt{SensitivityService.Result}):}
-\begin{lstlisting}
-{
-  "objective": "ENERGY_SAVING",
-  "baseBudgetCents": 50000000,
-  "minBudgetCents": 25000000,
-  "maxBudgetCents": 75000000,
-  "points": 3,
-  "grid": [
-    {
-      "budgetCents": 25000000,
-      "solverStatus": "OPTIMAL",
-      "optimalityProven": true,
-      "objectiveValue": 45200,
-      "totalInvestmentCents": 24000000,
-      "remainingBudgetCents": 1000000,
-      "numSelected": 2,
-      "selectedOptionsId": ["opt-01", "opt-04"]
-    },
-    {
-      "budgetCents": 50000000,
-      "solverStatus": "OPTIMAL",
-      "optimalityProven": true,
-      "objectiveValue": 112000,
-      "totalInvestmentCents": 47000000,
-      "remainingBudgetCents": 3000000,
-      "numSelected": 3,
-      "selectedOptionsId": ["opt-01", "opt-02", "opt-04"]
-    },
-    {
-      "budgetCents": 75000000,
-      "solverStatus": "OPTIMAL",
-      "optimalityProven": true,
-      "objectiveValue": 189400,
-      "totalInvestmentCents": 73000000,
-      "remainingBudgetCents": 2000000,
-      "numSelected": 5,
-      "selectedOptionsId": ["opt-01", "opt-02", "opt-03", "opt-04", "opt-05"]
-    }
-  ],
-  "alwaysSelected": ["opt-01"],
-  "neverSelected": [],
-  "swing": ["opt-02", "opt-03", "opt-04", "opt-05"]
-}
-\end{lstlisting}
+    \item \textbf{Campi facoltativi:} gli stessi vincoli dell'ottimizzazione principale (\texttt{incompatibilities}, \texttt{prerequisites}, \texttt{maxNumber} con \texttt{maxNumberOptionIds}); \texttt{points} è compreso tra 3 e 51 (default 11), \texttt{minFactor}/\texttt{maxFactor} hanno default 0.5/1.5. L'analisi non persiste run e non applica inclusioni/esclusioni forzate.
+    \item \textbf{Risposta HTTP 200 (\texttt{SensitivityService.Result}):} Oggetto con obiettivo, budget base/minimo/massimo, numero di punti, \texttt{grid} (per punto: budget, stato solver, prova di ottimalità, valore obiettivo, investimento, residuo, numero e identificativi dei selezionati) e classificazione di stabilità \texttt{alwaysSelected}, \texttt{neverSelected}, \texttt{swing}. I valori dipendono da catalogo e vincoli e non sono riprodotti come esempio numerico.
 \end{itemize}
 
 % -------------------------------------------------------------
@@ -214,21 +125,21 @@ Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Metodo e URI:} \texttt{GET /api/buildings}
     \item \textbf{Descrizione:} Restituisce la lista completa degli edifici, inclusi consumi e provenienza del dato.
-    \item \textbf{Risposta HTTP 200 (Array di \texttt{Building}):}
+    \item \textbf{Risposta HTTP 200 (Array di \texttt{Building}, primo elemento del dataset demo sintetico):}
 \begin{lstlisting}
 [
   {
-    "id": "bld-001",
-    "name": "Scuola Primaria Raffaello Sanzio",
-    "address": "Via Grazioli 1, 38122 Trento (TN)",
+    "id": "BLD-001",
+    "name": "Scuola demo 1",
+    "address": "Via Verdi 10, Trento",
     "municipality": "Trento",
-    "latitude": 46.0682,
-    "longitude": 11.1275,
+    "latitude": 46.0704,
+    "longitude": 11.1212,
     "buildingType": "Scuola",
-    "surfaceM2": 3450.0,
-    "annualEnergyConsumptionKwh": 245000.0,
-    "annualEnergyCostEur": 66150.0,
-    "annualCo2Kg": 85750.0,
+    "surfaceM2": 2400.0,
+    "annualEnergyConsumptionKwh": null,
+    "annualEnergyCostEur": null,
+    "annualCo2Kg": null,
     "provenance": "SYNTHETIC"
   }
 ]
@@ -244,17 +155,16 @@ Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV
 \begin{lstlisting}
 [
   {
-    "id": "opt-bld-001-pv",
-    "buildingId": "bld-001",
-    "interventionTypeId": "type-pv",
-    "name": "Impianto Fotovoltaico 50 kWp su Tetto",
-    "description": "Installazione moduli fotovoltaici su copertura piana con inverter di stringa.",
-    "investmentCostCents": 6500000,
-    "annualEnergySavingScaled": 58000,
-    "annualEconomicSavingCents": 1566000,
-    "annualCo2ReductionScaled": 20300,
+    "id": "OPT-001",
+    "buildingId": "BLD-001",
+    "interventionTypeId": "TYPE-LED",
+    "name": "LED scuola 1",
+    "investmentCostCents": 6000000,
+    "annualEnergySavingScaled": 37500,
+    "annualEconomicSavingCents": 937500,
+    "annualCo2ReductionScaled": 3750,
     "provenance": "SYNTHETIC",
-    "source": "Dataset Demo Comune di Trento",
+    "source": "DEMO",
     "revision": 1
   }
 ]
@@ -269,17 +179,17 @@ Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV
 \begin{lstlisting}
 [
   {
-    "id": "bld-001",
-    "name": "Scuola Primaria Raffaello Sanzio",
-    "address": "Via Grazioli 1, 38122 Trento (TN)",
+    "id": "BLD-001",
+    "name": "Scuola demo 1",
+    "address": "Via Verdi 10, Trento",
     "municipality": "Trento",
-    "latitude": 46.0682,
-    "longitude": 11.1275,
+    "latitude": 46.0704,
+    "longitude": 11.1212,
     "buildingType": "Scuola",
-    "surfaceM2": 3450.0,
-    "annualEnergyConsumptionKwh": 245000.0,
-    "annualEnergyCostEur": 66150.0,
-    "annualCo2Kg": 85750.0,
+    "surfaceM2": 2400.0,
+    "annualEnergyConsumptionKwh": null,
+    "annualEnergyCostEur": null,
+    "annualCo2Kg": null,
     "provenance": "SYNTHETIC"
   }
 ]
@@ -293,11 +203,48 @@ Le validazioni \texttt{@Valid} non passano da questo gestore; l'importazione CSV
 Oltre agli elenchi, il catalogo espone il dettaglio per identificativo e le tipologie di intervento, usati dalla vista di dettaglio edificio e dai filtri del catalogo:
 \begin{itemize}[leftmargin=1.4em, itemsep=0.15em]
     \item \textbf{Metodo e URI:} \texttt{GET /api/buildings/\{id\}} --- dettaglio di un edificio; \texttt{404} se l'identificativo non esiste.
-    \item \textbf{Metodo e URI:} \texttt{GET /api/interventions/\{id\}} --- dettaglio di una opzione di intervento; \texttt{404} se l'identificativo non esiste.
+    \item \textbf{Metodo e URI:} \texttt{GET /api/interventions/\{id\}} --- dettaglio di una opzione di intervento; identificativo inesistente: \texttt{500} nel codice attuale (limite noto).
     \item \textbf{Metodo e URI:} \texttt{GET /api/intervention-types} --- elenco delle tipologie di intervento con parametri tipici.
     \item \textbf{Metodo e URI:} \texttt{GET /api/runs} --- elenco delle esecuzioni di ottimizzazione registrate (audit), con \texttt{GET /api/runs/\{id\}} per il dettaglio e \texttt{GET /api/runs/scenario/\{scenarioId\}} per lo storico di uno scenario.
 \end{itemize}
-L'elenco completo e autoritativo delle 20 operazioni REST (16 percorsi) è la specifica OpenAPI \texttt{oas3.yaml}, generata dal codice in CI sul branch di integrazione; su \texttt{main} la stessa specifica è esposta a runtime da \texttt{/v3/api-docs}.
+Le scritture del catalogo completano l'elenco: \texttt{POST /api/buildings} (creazione, corpo \texttt{Building}), \texttt{PUT /api/buildings/\{id\}} (aggiornamento; \texttt{404} se assente), \texttt{DELETE /api/buildings/\{id\}} (eliminazione, \texttt{204}; \texttt{404} se assente) e \texttt{POST /api/interventions} (creazione, corpo \texttt{InterventionOption}). Tutte richiedono il token amministratore e incrementano la revisione del catalogo (\texttt{CatalogRevisionService}), così gli snapshot dei run restano riferiti alla revisione su cui sono stati calcolati.
+
+La Tabella~\ref{tab:endpoint_api} elenca tutte le 22 operazioni; l'elenco autoritativo, con schemi ed esempi, è \texttt{oas3.yaml} versionato, verificato contro il runtime dal test di contratto in CI.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.6cm} >{\RaggedRight\arraybackslash}p{6.2cm} >{\RaggedRight\arraybackslash}X p{2.2cm}@{}}
+\toprule
+\textbf{Metodo} & \textbf{Percorso} & \textbf{Descrizione} & \textbf{Accesso} \\
+\midrule
+GET & \texttt{/api/buildings} & Elenco edifici & Pubblico \\
+POST & \texttt{/api/buildings} & Creazione edificio & Token admin \\
+GET & \texttt{/api/buildings/\{id\}} & Dettaglio edificio & Pubblico \\
+PUT & \texttt{/api/buildings/\{id\}} & Aggiornamento edificio & Token admin \\
+DELETE & \texttt{/api/buildings/\{id\}} & Eliminazione edificio & Token admin \\
+GET & \texttt{/api/interventions} & Elenco interventi (filtro \texttt{buildingId}) & Pubblico \\
+POST & \texttt{/api/interventions} & Creazione intervento & Token admin \\
+GET & \texttt{/api/interventions/\{id\}} & Dettaglio intervento & Pubblico \\
+GET & \texttt{/api/intervention-types} & Elenco tipologie & Pubblico \\
+GET & \texttt{/api/map/buildings} & Edifici per la mappa & Pubblico \\
+GET & \texttt{/api/scenarios/ping} & Controllo di vitalità & Pubblico \\
+POST & \texttt{/api/scenarios/\{id\}/optimize} & Ottimizzazione portafoglio & Pubblico \\
+POST & \texttt{/api/sensitivity/\{scenarioId\}/budget} & Sensibilità sul budget & Pubblico \\
+POST & \texttt{/api/ai/propose} & Proposta scenario da testo & Pubblico \\
+GET & \texttt{/api/ai/status} & Stato integrazione AI & Pubblico \\
+PUT & \texttt{/api/admin/ai-config} & Salvataggio impostazioni AI & Token admin \\
+POST & \texttt{/api/admin/ai-config/test} & Verifica connessione provider & Token admin \\
+POST & \texttt{/api/imports/buildings/validate} & Validazione CSV senza scrittura & Token admin \\
+POST & \texttt{/api/imports/buildings/commit} & Importazione CSV edifici & Token admin \\
+GET & \texttt{/api/runs} & Elenco run (audit) & Pubblico \\
+GET & \texttt{/api/runs/\{id\}} & Dettaglio run con snapshot & Pubblico \\
+GET & \texttt{/api/runs/scenario/\{scenarioId\}} & Run di uno scenario & Pubblico \\
+\bottomrule
+\end{tabularx}
+\caption{Le 22 operazioni REST di TEPO (9 controller), allineate a \texttt{oas3.yaml}.}
+\label{tab:endpoint_api}
+\end{table}
 
 \subsubsection{Ingestione e Validazione Dati CSV}
 
@@ -307,7 +254,7 @@ L'elenco completo e autoritativo delle 20 operazioni REST (16 percorsi) è la sp
     \item \textbf{Content-Type:} \texttt{application/json}
     \item \textbf{Corpo della Richiesta (\texttt{CsvPayload}):} \texttt{\{"content": "..."\}}
     \item \textbf{Descrizione:} Analizza il file CSV senza modificare il database. Verifica la presenza degli header e dei campi obbligatori, il formato numerico, il vincolo \texttt{surfaceM2 > 0} e l'assenza di ID già presenti; non verifica l'integrità referenziale.
-    \item \textbf{Risposta HTTP 200 (\texttt{ImportPreview}):}
+    \item \textbf{Risposta HTTP 200 (\texttt{ImportPreview}, esempio illustrativo):}
 \begin{lstlisting}
 {
   "valid": 1,
@@ -315,7 +262,7 @@ L'elenco completo e autoritativo delle 20 operazioni REST (16 percorsi) è la sp
   "rows": [
     {
       "rowNumber": 2,
-      "id": "bld-012",
+      "id": "BLD-099",
       "errors": []
     },
     {
@@ -348,29 +295,17 @@ L'elenco completo e autoritativo delle 20 operazioni REST (16 percorsi) è la sp
     \item \textbf{Corpo della Richiesta:}
 \begin{lstlisting}
 {
-  "text": "Voglio massimizzare il risparmio economico sulle scuole di Trento disponendo di 400.000 euro."
+  "text": "Budget 200000 euro, massimizza il risparmio energetico sulle scuole"
 }
 \end{lstlisting}
-    \item \textbf{Risposta HTTP 200 (\texttt{ScenarioProposal}):}
-\begin{lstlisting}
-{
-  "budgetCents": 40000000,
-  "objective": "ECONOMIC_SAVING",
-  "candidateOptionIds": ["opt-bld-001-pv", "opt-bld-001-led", "opt-bld-004-hvac"],
-  "explanation": "Proposta deterministica da testo: budget 40000000 cent, obiettivo ECONOMIC_SAVING",
-  "source": "RULE_BASED",
-  "missingInformation": [],
-  "warnings": [],
-  "requiresHumanReview": true
-}
-\end{lstlisting}
+    \item \textbf{Risposta HTTP 200 (\texttt{ScenarioProposal}):} Oggetto con \texttt{budgetCents}, \texttt{objective}, \texttt{candidateOptionIds}, \texttt{explanation}, \texttt{source} (\texttt{RULE\_BASED} o provider LLM), \texttt{missingInformation}, \texttt{warnings} e \texttt{requiresHumanReview} sempre vero: la proposta non scrive stato e va confermata dall'operatore. Valori e candidati dipendono da testo e catalogo e non sono riprodotti come esempio numerico.
 \end{itemize}
 
 \paragraph{2. Stato del Servizio AI}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Metodo e URI:} \texttt{GET /api/ai/status}
     \item \textbf{Descrizione:} Notifica al client lo stato del modulo AI (se operante su LLM esterno o su motore deterministico locale).
-    \item \textbf{Risposta HTTP 200 (\texttt{AiStatusResponse}):}
+    \item \textbf{Risposta HTTP 200 (\texttt{AiStatusResponse}, stato senza provider configurato):}
 \begin{lstlisting}
 {
   "llmConfigured": false,
