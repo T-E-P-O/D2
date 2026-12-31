@@ -376,10 +376,27 @@ L'elenco completo e autoritativo delle 20 operazioni REST (16 percorsi) è la sp
   "llmConfigured": false,
   "activeProvider": "rule-based",
   "notes": [
-    "Provider LLM non configurato: l'assistente usa un motore deterministico locale.",
-    "Le risposte sono generate da regole, non da un modello linguistico.",
-    "Per attivare l'LLM: profilo Spring 'llm' + variabile LLM_API_KEY."
-  ]
+    "Provider LLM non configurato: l'assistente usa un motore deterministico locale."
+  ],
+  "provider": null,
+  "model": null,
+  "endpoint": null,
+  "keyConfigured": false,
+  "keyLast4": null,
+  "configSource": "none",
+  "aggregateOnly": true,
+  "masterKeyConfigured": false,
+  "adminWriteEnabled": false
 }
 \end{lstlisting}
+\end{itemize}
+
+\paragraph{3. Impostazioni AI da interfaccia e modello di sicurezza}
+La pagina \emph{Impostazioni AI} (sezione Amministrazione) permette a un amministratore di scegliere un provider LLM OpenAI-compatibile da preset (OpenRouter, OpenAI, Anthropic, Google Gemini, Mistral, Groq, DeepSeek, Ollama locale) o un endpoint personalizzato, inserire modello e chiave API, verificare la connessione e vedere lo stato senza mai vedere la chiave in chiaro. Senza chiave l'assistente resta rule-based e le proposte richiedono sempre approvazione umana.
+\begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
+    \item \textbf{Stato esteso:} \texttt{GET /api/ai/status} restituisce provider, modello, endpoint base, chiave configurata (booleano e ultimi 4 caratteri al massimo), sorgente della configurazione (\texttt{env}/\texttt{db}/\texttt{none}) e opzione solo-dati-aggregati. La chiave non è mai restituita da nessuna API.
+    \item \textbf{Salvataggio:} \texttt{PUT /api/admin/ai-config}, protetto da \texttt{AdminTokenFilter} (intestazione \texttt{X-Admin-Token}); senza \texttt{TEPO\_ADMIN\_TOKEN} sul server le impostazioni sono in sola lettura. La chiave è write-only (assente = invariata, stringa vuota = rimozione), salvata cifrata AES-GCM in tabella \texttt{ai\_config} con master key da ambiente \texttt{TEPO\_AI\_MASTER\_KEY}; mai in \texttt{localStorage}, log o URL. Le variabili d'ambiente del provider hanno precedenza sulla configurazione salvata; il salvataggio vale senza riavvio.
+    \item \textbf{Verifica connessione:} \texttt{POST /api/admin/ai-config/test}, stessa protezione, timeout breve ed esito strutturato (ok, errore provider, timeout) senza esporre la chiave. In caso di fallimento l'assistente resta in modalità rule-based.
+    \item \textbf{Validazione endpoint anti-SSRF:} preset bloccati sul proprio endpoint; personalizzato solo \texttt{https} verso host pubblici (rifiutati loopback, rete privata, link-local e metadata cloud); Ollama solo su localhost; redirect mai seguiti.
+    \item \textbf{Mascheramento dati:} di default verso il provider vanno solo codici \texttt{ED-001}/\texttt{INT-001} e fasce di consumo aggregato, mai nomi, indirizzi o serie mensili; la mappatura codice-edificio resta sul server e la proposta viene riassociata agli edifici reali dal backend. Il testo libero dell'operatore viene inviato così com'è, con avviso in interfaccia. L'opzione solo-dati-aggregati è attiva di default e disattivabile solo da amministratore con avviso esplicito. Con Ollama locale nessun dato lascia il server; con provider cloud i dati mascherati vanno al provider selezionato. Cambi di configurazione e prompt sanitizzati sono registrati in audit lato server (\texttt{ai\_audit}), senza chiavi.
 \end{itemize}
