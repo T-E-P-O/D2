@@ -46,17 +46,17 @@ RF-01 & US-01 & EP-01 & \texttt{BuildingController}, \texttt{BuildingsPage} & \t
 RF-02 & US-02 & EP-01 & \texttt{MapController}, \texttt{MapPage} (Leaflet) & \texttt{GET /api/map/buildings} & \texttt{MapPage.test.tsx} & Coperto \\
 RF-03 & US-03 & EP-01 & \texttt{InterventionController}, \texttt{InterventionsPage} & \texttt{GET /api/interventions}, \texttt{GET /api/interventions/\{id\}}, \texttt{GET /api/intervention-types} & \texttt{InterventionsPage.test.tsx} & Coperto \\
 RF-04 & US-03 & EP-01 & \texttt{InterventionsPage}, \texttt{derive.ts} & Filtri e ordinamento lato client sul catalogo & \texttt{InterventionsPage.test.tsx} & Coperto \\
-RF-05 & US-04 & EP-05 & \texttt{ImportController}, \texttt{ImportPage} & \texttt{POST /api/imports/buildings/validate}, \texttt{POST /api/imports/buildings/commit} (token amministratore sul branch di integrazione) & \texttt{ImportControllerTest.java} & Parziale (soli edifici, CH-TEPO-10; protezione scritture da reintegrare su main) \\
+RF-05 & US-04 & EP-05 & \texttt{ImportController}, \texttt{ImportPage} & \texttt{POST /api/imports/buildings/validate}, \texttt{POST /api/imports/buildings/commit} (token amministratore) & \texttt{ImportControllerTest.java} & Parziale (soli edifici, CH-TEPO-10; gestione import salvati in corso) \\
 RF-06 & US-05 & EP-02 & \texttt{ScenarioBuilder} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioBuilder.test.tsx} & Coperto \\
 RF-07 & US-06 & EP-02 & \texttt{ScenarioConstraint}, \texttt{ScenarioBuilder}, \texttt{ContextMenu} & \texttt{POST /api/scenarios/\{id\}/optimize} (\texttt{includeOptionIds}/\texttt{excludeOptionIds}) & \texttt{ScenarioControllerTest.java}, \texttt{ContextMenu.test.tsx} & Coperto: incompatibilita, prerequisiti, tetto massimo e include/exclude esposti via API e da menu contestuale (Figura~\ref{fig:screen_menu_contestuale}) \\
 RF-08 & US-05 & EP-02 & \texttt{ScenarioBuilder} (selezione candidati) & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ScenarioBuilder.test.tsx} & Coperto \\
 RF-09 & US-07 & EP-03 & \texttt{OrToolsSolver}, \texttt{OptimizationService} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{OrToolsSolverTest.java} & Coperto \\
 RF-10 & US-08 & EP-03 & \texttt{ResultPage} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ResultPage.test.tsx} & Coperto \\
 RF-11 & US-09 & EP-03 & \texttt{ExplanationService}, \texttt{ResultPage} & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ExplanationReasonCodeTest.java} & Coperto \\
-RF-12 & US-10 & EP-03 & \texttt{AuditController}, \texttt{ProblemHasher} & \texttt{GET /api/runs}, \texttt{GET /api/runs/\{id\}}, \texttt{GET /api/runs/scenario/\{scenarioId\}} & \texttt{SolverEdgeCaseTest.java} (solo hash) & Parziale: storico presente, endpoint non coperti da test dedicati, snapshot non immutabile (CH-TEPO-05) \\
+RF-12 & US-10 & EP-03 & \texttt{AuditController}, \texttt{ProblemHasher} & \texttt{GET /api/runs}, \texttt{GET /api/runs/\{id\}}, \texttt{GET /api/runs/scenario/\{scenarioId\}} & \texttt{SolverEdgeCaseTest.java} (solo hash) & Parziale: storico e snapshot immutabile presenti (V3), endpoint run senza test dedicati; dettaglio inesistente risponde 500 \\
 RF-13 & US-11 & EP-04 & \texttt{scenarioStore.ts} (slot A/B) & Persistenza locale nel browser & \texttt{scenarioStore.test.ts} & Coperto \\
 RF-14 & US-12 & EP-04 & \texttt{ComparePage} & Confronto lato client (delta B$-$A) & \texttt{ComparePage.test.tsx} & Coperto \\
-RF-15 & US-13 & EP-04 & \texttt{SensitivityService}, \texttt{SensitivityPage} & \texttt{POST /api/sensitivity/\{scenarioId\}/budget} & \texttt{SensitivityServiceTest.java} & Parziale: sweep sul solo budget, vincoli dello scenario non applicati \\
+RF-15 & US-13 & EP-04 & \texttt{SensitivityService}, \texttt{SensitivityPage} & \texttt{POST /api/sensitivity/\{scenarioId\}/budget} & \texttt{SensitivityServiceTest.java} & Parziale: sweep sul solo budget con vincoli di scenario applicati, senza inclusioni/esclusioni forzate \\
 RF-16 & US-14 & EP-05 & \texttt{AiController}, \texttt{AiAssistantPanel} & \texttt{POST /api/ai/propose}, \texttt{GET /api/ai/status} & \texttt{LlmAiAssistantTest.java} & Coperto \\
 RF-17 & US-15 & EP-05 & \texttt{AiAssistantPanel} (approvazione esplicita) & Applicazione solo dopo conferma umana & \texttt{AiAssistantPanel.test.tsx} & Coperto \\
 RF-18 & US-16 & EP-01 & \texttt{ThemeToggle}, foglio di stampa CSS & Registri Relazione/Sala operativa lato client & \texttt{shell.test.tsx} & Coperto \\
@@ -65,13 +65,13 @@ RF-19 & US-17 & EP-01 & \texttt{DataProvenance}, etichette di provenienza & Camp
 RNF-01 & -- & EP-03 & Architettura a strati (api/application/domain/optimization) & -- & Test di integrazione & Coperto \\
 RNF-02 & US-07 & EP-03 & \texttt{OrToolsSolver} (tie-break canonico a 4 passi) & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{SolverParityTest.java}, \texttt{SolverRandomizedParityTest.java} & Coperto \\
 RNF-03 & US-07 & EP-03 & Timeout solver 10s/3s/1s per passo & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{OrToolsSolverTest.java} & Parziale: soglie configurate, benchmark formale non eseguito \\
-RNF-04 & US-10 & EP-03 & \texttt{OptimizationRunRepository} (PostgreSQL), hash canonico & \texttt{GET /api/runs*} & \texttt{SolverEdgeCaseTest.java} (solo hash) & Parziale (CH-TEPO-05; nessun test su persistenza e storico) \\
+RNF-04 & US-10 & EP-03 & \texttt{OptimizationRunRepository} (PostgreSQL), hash canonico & \texttt{GET /api/runs*} & \texttt{SolverEdgeCaseTest.java} (solo hash) & Parziale (snapshot coperto da test dedicato; endpoint storico senza test dedicati) \\
 RNF-05 & US-09 & EP-03 & \texttt{ExplanationService} (9 codici motivo) & \texttt{POST /api/scenarios/\{id\}/optimize} & \texttt{ExplanationReasonCodeTest.java} & Coperto \\
 RNF-06 & US-14 & EP-05 & \texttt{RuleBasedAiAssistant}, fallback da LLM & \texttt{POST /api/ai/propose} & \texttt{LlmAiAssistantTest.java} & Coperto \\
 RNF-07 & US-16 & EP-01 & CSS responsive, doppio registro & -- & \texttt{shell.test.tsx} & Coperto (verifica manuale) \\
 RNF-08 & US-16 & EP-01 & Design orientato a WCAG 2.1 AA (contrasti, focus) & -- & Verifica manuale & Parziale: audit automatico di accessibilita non eseguito \\
-RNF-09 & -- & EP-03 & \texttt{oas3.yaml} generata in CI ed errori RFC 7807 sul branch di integrazione & \texttt{/v3/api-docs} & \texttt{GlobalExceptionHandlerTest.java} (branch di integrazione) & Parziale: implementato e verificato in CI, reintegrazione su main pendente \\
-RNF-10 & US-10 & EP-03 & \texttt{OptimizationRun} (snapshotId = scenarioId) & \texttt{GET /api/runs/\{id\}} & -- & Non coperto (CH-TEPO-05, aperto) \\
+RNF-09 & -- & EP-03 & \texttt{oas3.yaml} versionata spec-first, test di contratto in CI, errori RFC 7807 & \texttt{/v3/api-docs} & \texttt{GlobalExceptionHandlerTest.java}, \texttt{OpenApiContractTest.java} & Coperto \\
+RNF-10 & US-10 & EP-03 & \texttt{OptimizationRun} con snapshot immutabile (migrazione V3) & \texttt{GET /api/runs/\{id\}} & \texttt{OptimizationServiceSnapshotTest.java} & Coperto \\
 RNF-11 & US-05 & EP-02 & Percorso decisionale guidato (ScenarioBuilder) & -- & \texttt{ScenarioBuilder.test.tsx} & Parziale: prova di usabilita con utenti non eseguita (CH-TEPO-11) \\
 RNF-12 & US-17 & EP-01 & \texttt{DataProvenance} (REAL/SYNTHETIC/MIXED) & Endpoint di catalogo & \texttt{BuildingsPage.test.tsx} & Coperto \\
 \end{longtable}
@@ -83,7 +83,7 @@ RNF-12 & US-17 & EP-01 & \texttt{DataProvenance} (REAL/SYNTHETIC/MIXED) & Endpoi
 \pdfpagewidth=210mm
 \pdfpageheight=297mm
 
-\noindent\footnotesize\textit{Nota alla Tabella~\ref{tab:matrice_tracciabilita_finale}:} tutti i test elencati risultano presenti nel repository TEPO: 125 test backend e 69 frontend verificati in CI su \texttt{main} (30/12/2026); sul branch di integrazione \texttt{fix/audit-closure}, in attesa di reintegro con la PR~\#70, la suite frontend conta 70 test e quella backend 138 test eseguiti (1 saltato). Non è disponibile un report di copertura, quindi la percentuale non è dichiarata (cfr. Sez.~\ref{sec:processo_sviluppo_sprint}). La copertura di RNF-04 e RF-12 è parziale: \texttt{SolverEdgeCaseTest.java} verifica la stabilità dell'hash canonico, ma nessun test copre la persistenza dello storico o gli endpoint \texttt{/api/runs}; il test \texttt{DatabaseUrlEnvironmentPostProcessorTest.java} (5 casi) verifica la normalizzazione dell'URL di connessione, non il repository delle esecuzioni.
+\noindent\footnotesize\textit{Nota alla Tabella~\ref{tab:matrice_tracciabilita_finale}:} i test elencati sono quelli presenti nel repository TEPO alla data di verifica (31/12/2026); i conteggi delle suite non sono dichiarati senza una misura registrata in CI. Non è disponibile un report di copertura, quindi la percentuale non è dichiarata (cfr. Sez.~\ref{sec:processo_sviluppo_sprint}). Lo snapshot immutabile dei run è coperto da \texttt{OptimizationServiceSnapshotTest.java}; gli endpoint \texttt{/api/runs} non hanno test dedicati e il dettaglio di un run inesistente risponde \texttt{500} invece di \texttt{404}: limite dichiarato tra i debiti aperti.
 
 \clearpage
 \subsection{Corrispondenza tra la Numerazione Compatta D2 e la Baseline D1}
@@ -166,13 +166,43 @@ In conformità alle direttive etiche e di sicurezza per l'impiego dell'AI nella 
 \paragraph{4. Integrazione dei Diagrammi Architetturali (Fusione D3 in D2)}
 Come esplicitamente disposto dalle linee guida del corso per l'A.A. 2026/2027, i diagrammi dei componenti e delle classi non costituiscono più un deliverable isolato a sé stante (precedente D3), ma sono stati armonizzati all'interno del D2 per documentare in maniera sincrona l'evoluzione della progettazione a supporto dello sviluppo agile.
 
+\subsection{Debiti Aperti e Limiti Noti}
+\label{sec:debiti_aperti}
+
+Stato dichiarato al 31/12/2026 sul ramo \texttt{main} di TEPO. Ciò che è in implementazione su rami separati o in pull request non ancora mergiate \textbf{non} è presentato come capacità esistente: è elencato qui come debito aperto finché il merge non è avvenuto e verificato.
+
+\paragraph{Lavori in corso, non ancora su \texttt{main}}
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+    \item \textbf{Vincoli demo fissi nell'interfaccia:} la capacità del solver (incompatibilità, prerequisiti, tetto massimo, inclusioni ed esclusioni scelte dall'utente) esiste ed è documentata in Sezione~\ref{sec:specifiche_web_api}; la rimozione della sezione «Vincoli applicati» e dei vincoli demo fissi da interfaccia e payload è in corso e non ancora mergiata. Finché resta, quei vincoli non vanno letti come regole reali del Comune.
+    \item \textbf{Assistente AI:} esistono proposta di scenario da testo, fallback a regole, impostazioni provider con chiave write-only cifrata e mascheramento dati. Sono in corso, non mergiate: spiegazione dei risultati ancorata allo snapshot del run e gestione di più configurazioni provider/modelli con una attiva alla volta.
+    \item \textbf{Import salvati:} esistono validazione e commit CSV degli edifici con token amministratore. Gestione degli import salvati, dataset attivo, rimozione e ritorno alla demo sono in pull request non ancora mergiata.
+    \item \textbf{Stampa del portafoglio:} vista di stampa/PDF A4 con logo e margini in pull request non ancora mergiata; la stampa esistente è quella generica del browser.
+    \item \textbf{Superfici pubbliche:} SEO tecnica, dichiarazione di accessibilità e correzione delle affermazioni del README sono in pull request non ancora mergiata.
+\end{itemize}
+
+\paragraph{Elementi bloccati}
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+    \item \textbf{Login utente:} non implementato per decisione del team (niente login prima dell'esame); l'unica identità è il token amministratore di backoffice. Piano: in produzione l'identità è fornita dal Comune come service provider, con ruoli distinti da progettare.
+    \item \textbf{Pilot su dati reali del Comune:} bloccato da dati mancanti (superfici, coordinate, costi) e dall'autorizzazione del Comune all'uso pubblico. La demo resta su dataset sintetico dichiarato; nessun dato reale è committato o pubblicato.
+\end{itemize}
+
+\paragraph{Limiti noti del codice su \texttt{main}}
+\begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
+    \item \textbf{Sensibilità:} sweep sul solo budget; applica incompatibilità, prerequisiti e tetto massimo, ma non inclusioni/esclusioni forzate né altri parametri. Piano: estendere l'analisi ai vincoli completi dello scenario.
+    \item \textbf{Snapshot e audit:} lo snapshot del run è immutabile (migrazione V3) e la revisione del catalogo è tracciata; restano senza test dedicati gli endpoint \texttt{/api/runs} e il dettaglio di run o intervento inesistente risponde \texttt{500} invece di \texttt{404}. Piano: mappatura esplicita del non-trovato e test degli endpoint di audit.
+    \item \textbf{Autenticazione:} solo token amministratore condiviso per le scritture, nessun account, ruolo o registro di chi ha modificato il catalogo; letture e calcolo sono pubblici. Piano: identità e ruoli in produzione come sopra.
+    \item \textbf{Import CSV:} solo edifici, salvataggio riga per riga senza singola transazione, record esistenti non aggiornati. Piano: gestione import salvati in corso e, a seguire, import di interventi.
+    \item \textbf{Include/exclude:} validati solo tra i candidati della richiesta; un'inclusione forzata che rende il problema infeasible è riportata dallo stato del solver senza diagnosi guidata di rilassamento. Piano: messaggio di infeasibility azionabile.
+    \item \textbf{Misure mancanti:} nessun benchmark prestazionale registrato, nessun audit di accessibilità con strumento nominato, nessuna prova di usabilità con utenti (CH-TEPO-11), nessun report di copertura dei test. Protocolli in Sezione~\ref{sec:prestazioni_protocollo} e Sezione~\ref{sec:frontend_ux}; finché non eseguiti, obiettivi e coperture parziali restano dichiarati come tali.
+\end{itemize}
+
 \subsection{Conclusioni e Prospettive di Sviluppo Futuro}
 Il progetto \textbf{TEPO} ha dimostrato la piena fattibilità e l'elevata efficacia dell'applicazione dei principi dell'ingegneria del software e della programmazione matematica esatta a supporto dei processi decisionali della Pubblica Amministrazione.
 
 L'adozione dello \emph{Specification-Driven Development} ha consentito al team di:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item Mantenere un allineamento rigoroso tra i requisiti espressi dall'Amministrazione di Trento e il codice sorgente distribuito in cloud;
-    \item Garantire la massima qualità del software attraverso 125 test backend e 69 test frontend verificati in CI su \texttt{main}; il branch di integrazione \texttt{fix/audit-closure}, in attesa di reintegro con la PR~\#70, porta la suite a 138 test backend eseguiti (1 saltato) e 70 frontend verificati in CI;
+    \item Verificare il software con suite di test backend e frontend eseguite in CI su \texttt{main}, dichiarando coperture parziali e debiti aperti invece di conteggi non misurati;
     \item Offrire una soluzione decisionale sobria, trasparente, accessibile e deterministica fondata sul principio cardine: \emph{``L'AI propone, l'utente confronta, il Comune decide''}.
 \end{itemize}
 

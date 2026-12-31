@@ -80,7 +80,7 @@ services:
 L'adozione della clausola \texttt{condition: service\_healthy} previene qualsiasi race condition durante la fase di avvio: il backend Spring Boot attende che il motore PostgreSQL sia pienamente responsivo su porta 5432 prima di lanciare le migrazioni Flyway; a sua volta, il frontend Nginx attende che il backend risponda con HTTP 200 all'endpoint di \texttt{ping} prima di aprire l'ascolto su porta 5173.
 
 \subsection{Deployment in Cloud su Piattaforma Render}
-L'ambiente di collaudo pubblico accessibile da commissione e utenti è distribuito sulla piattaforma cloud PaaS \textbf{Render} (\url{https://render.com}), all'indirizzo certificato:
+L'ambiente di collaudo pubblico accessibile da commissione e utenti è distribuito sulla piattaforma cloud PaaS \textbf{Render} (\url{https://render.com}), con dataset demo sintetico dichiarato, all'indirizzo:
 \begin{center}
     \url{https://tepo.onrender.com}
 \end{center}
@@ -100,6 +100,14 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: demo
       - key: DATABASE_URL
+        sync: false
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: TEPO_ADMIN_TOKEN
         sync: false
       - key: TEPO_SOLVER_PRIMARY_TIMEOUT
         value: "10"
