@@ -232,6 +232,8 @@ GET & \texttt{/api/scenarios/ping} & Controllo di vitalità & Pubblico \\
 POST & \texttt{/api/scenarios/\{id\}/optimize} & Ottimizzazione portafoglio & Pubblico \\
 POST & \texttt{/api/sensitivity/\{scenarioId\}/budget} & Sensibilità sul budget & Pubblico \\
 POST & \texttt{/api/ai/propose} & Proposta scenario da testo & Pubblico \\
+POST & \texttt{/api/ai/chat} & Chat assistente con instradamento per intento & Pubblico \\
+POST & \texttt{/api/ai/explain} & Spiegazione risultato da snapshot & Pubblico \\
 GET & \texttt{/api/ai/status} & Stato integrazione AI & Pubblico \\
 PUT & \texttt{/api/admin/ai-config} & Salvataggio impostazioni AI & Token admin \\
 POST & \texttt{/api/admin/ai-config/test} & Verifica connessione provider & Token admin \\
@@ -329,7 +331,10 @@ GET & \texttt{/api/runs/scenario/\{scenarioId\}} & Run di uno scenario & Pubblic
 \end{lstlisting}
 \end{itemize}
 
-\paragraph{3. Impostazioni AI da interfaccia e modello di sicurezza}
+\paragraph{3. Chat assistente con instradamento per intento}
+La sezione dedicata \emph{Assistente AI} (rotta \texttt{/assistente-ai}, voce di navigazione propria separata dalle Impostazioni AI di amministrazione; da Scenario resta un collegamento contestuale) espone una chat unica su \texttt{POST /api/ai/chat}. L'instradamento per intento è deterministico e testato: saluti e domande generali su TEPO ricevono una risposta conversazionale senza scheda proposta; le richieste di scenario producono la proposta di parametri con revisione umana; le domande su un risultato vengono spiegate citando solo lo snapshot del run selezionato. I numeri nelle risposte generali vengono solo dal catalogo corrente e un provider che ne inventa altri fa scattare il ripiego locale dichiarato. I rifiuti trabocchetto (dati reali del Comune, risparmio garantito, chiavi/token/prompt) valgono prima di qualsiasi chiamata al provider. Durante l'elaborazione l'interfaccia mostra le fasi testuali in stile terminale (lettura, instradamento, elaborazione, verifica), con \texttt{prefers-reduced-motion} rispettato; la sezione è esclusa dalla stampa.
+
+\paragraph{4. Impostazioni AI da interfaccia e modello di sicurezza}
 La pagina \emph{Impostazioni AI} (sezione Amministrazione) permette a un amministratore di salvare \textbf{più configurazioni} di provider LLM OpenAI-compatibile da preset (OpenRouter, OpenAI, Anthropic, Google Gemini, Mistral, Groq, DeepSeek, Ollama locale) o endpoint personalizzato, \textbf{anche più chiavi diverse dello stesso provider} (ad esempio due chiavi OpenRouter per account o quote diverse): le configurazioni sono distinguibili per etichetta libera, modello e ultime 4 cifre della chiave, una sola è attiva alla volta e attivazione, modifica e rimozione agiscono sulla singola configurazione. Aggiungere una chiave non sovrascrive mai quelle salvate; l'unico rifiuto è la \textbf{chiave identica} a una già presente, segnalata con un messaggio che nomina la configurazione esistente senza duplicarla né sovrascriverla. Senza configurazione attiva l'assistente resta rule-based e le proposte richiedono sempre approvazione umana.
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Stato esteso:} \texttt{GET /api/ai/status} restituisce provider, modello ed endpoint della configurazione attiva, chiave configurata (booleano e ultimi 4 caratteri al massimo), sorgente (\texttt{env}/\texttt{db}/\texttt{none}), opzione solo-dati-aggregati e l'elenco delle configurazioni salvate (identificativo, etichetta, provider, modello, ultime 4 cifre, attiva sì/no). La chiave non è mai restituita da nessuna API: è \textbf{write-only}.
