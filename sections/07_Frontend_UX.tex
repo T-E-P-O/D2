@@ -94,6 +94,15 @@ Le viste \texttt{BuildingsPage} (Figura~\ref{fig:screen_edifici}) e \texttt{Inte
     \label{fig:screens_cataloghi}
 \end{figure}
 
+Su righe intervento, righe edificio, elenco e marker della mappa e scenari salvati A/B il tasto destro apre un menu contestuale dell'applicazione (Figura~\ref{fig:screen_menu_contestuale}); le stesse azioni sono raggiungibili dal pulsante azioni su ogni riga o card, mentre su testo, campi di input e aree vuote resta il menu nativo del browser. Dal catalogo l'operatore aggiunge un intervento ai candidati, ne forza l'inclusione o lo esclude senza cambiare pagina: le azioni scrivono la bozza di scenario condivisa in sessione, lo \texttt{ScenarioBuilder} la carica con badge \emph{Forzato}/\emph{Escluso} e il payload di ottimizzazione porta \texttt{includeOptionIds}/\texttt{excludeOptionIds} al solver, che risponde con motivazione \texttt{ESCLUSO\_ESPLICITO} per le esclusioni. Il menu è navigabile da tastiera (frecce, Home/End, Escape con restituzione del focus) e rispetta \texttt{prefers-reduced-motion}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{img/menu-contestuale.png}
+    \caption{Menu contestuale su una riga intervento del catalogo demo (dati sintetici dichiarati): dettaglio edificio, aggiunta ai candidati, inclusione forzata, esclusione e mostra sulla mappa.}
+    \label{fig:screen_menu_contestuale}
+\end{figure}
+
 \subsubsection{4. Configurazione Scenario (\texttt{ScenarioBuilder})}
 La vista \texttt{ScenarioBuilder} (Figura~\ref{fig:screen_scenario}) rappresenta la cabina di regia operativa per l'operatore tecnico:
 \begin{itemize}[leftmargin=1.4em, itemsep=0.15em]
