@@ -93,7 +93,7 @@ L'architettura di TEPO è stata concepita secondo un modello stratificato a disa
         % Persistence Tier
         \node[database, below=0.75cm of $(solver.south)!0.5!(ai.south)$] (db) {
             \textbf{Persistence Tier: PostgreSQL 16 Relational Engine}\\[2pt]
-            \footnotesize Schema Versionato con Flyway (V1, V2) $\cdot$ Integrità Referenziale FK $\cdot$ Transazioni ACID
+            \footnotesize Schema Versionato con Flyway V1--V4 $\cdot$ Integrità Referenziale FK $\cdot$ Transazioni ACID
         };
 
         % Connectors with clear non-overlapping labels
