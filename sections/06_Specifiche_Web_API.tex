@@ -235,6 +235,8 @@ POST & \texttt{/api/ai/propose} & Proposta scenario da testo & Pubblico \\
 GET & \texttt{/api/ai/status} & Stato integrazione AI & Pubblico \\
 PUT & \texttt{/api/admin/ai-config} & Salvataggio impostazioni AI & Token admin \\
 POST & \texttt{/api/admin/ai-config/test} & Verifica connessione provider & Token admin \\
+POST & \texttt{/api/admin/ai-config/\{id\}/activate} & Attivazione configurazione AI salvata & Token admin \\
+DELETE & \texttt{/api/admin/ai-config/\{id\}} & Rimozione singola configurazione AI & Token admin \\
 POST & \texttt{/api/imports/buildings/validate} & Validazione CSV senza scrittura & Token admin \\
 POST & \texttt{/api/imports/buildings/commit} & Importazione CSV edifici & Token admin \\
 GET & \texttt{/api/runs} & Elenco run (audit) & Pubblico \\
@@ -242,7 +244,7 @@ GET & \texttt{/api/runs/\{id\}} & Dettaglio run con snapshot & Pubblico \\
 GET & \texttt{/api/runs/scenario/\{scenarioId\}} & Run di uno scenario & Pubblico \\
 \bottomrule
 \end{tabularx}
-\caption{Le 22 operazioni REST di TEPO (9 controller), allineate a \texttt{oas3.yaml}.}
+\caption{Operazioni REST di TEPO (9 controller); elenco autoritativo in \texttt{oas3.yaml}.}
 \label{tab:endpoint_api}
 \end{table}
 
@@ -321,17 +323,22 @@ GET & \texttt{/api/runs/scenario/\{scenarioId\}} & Run di uno scenario & Pubblic
   "configSource": "none",
   "aggregateOnly": true,
   "masterKeyConfigured": false,
-  "adminWriteEnabled": false
+  "adminWriteEnabled": false,
+  "savedConfigs": []
 }
 \end{lstlisting}
 \end{itemize}
 
 \paragraph{3. Impostazioni AI da interfaccia e modello di sicurezza}
-La pagina \emph{Impostazioni AI} (sezione Amministrazione) permette a un amministratore di scegliere un provider LLM OpenAI-compatibile da preset (OpenRouter, OpenAI, Anthropic, Google Gemini, Mistral, Groq, DeepSeek, Ollama locale) o un endpoint personalizzato, inserire modello e chiave API, verificare la connessione e vedere lo stato senza mai vedere la chiave in chiaro. Senza chiave l'assistente resta rule-based e le proposte richiedono sempre approvazione umana.
+La pagina \emph{Impostazioni AI} (sezione Amministrazione) permette a un amministratore di salvare \textbf{più configurazioni} di provider LLM OpenAI-compatibile da preset (OpenRouter, OpenAI, Anthropic, Google Gemini, Mistral, Groq, DeepSeek, Ollama locale) o endpoint personalizzato, \textbf{anche più chiavi diverse dello stesso provider} (ad esempio due chiavi OpenRouter per account o quote diverse): le configurazioni sono distinguibili per etichetta libera, modello e ultime 4 cifre della chiave, una sola è attiva alla volta e attivazione, modifica e rimozione agiscono sulla singola configurazione. Aggiungere una chiave non sovrascrive mai quelle salvate; l'unico rifiuto è la \textbf{chiave identica} a una già presente, segnalata con un messaggio che nomina la configurazione esistente senza duplicarla né sovrascriverla. Senza configurazione attiva l'assistente resta rule-based e le proposte richiedono sempre approvazione umana.
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
-    \item \textbf{Stato esteso:} \texttt{GET /api/ai/status} restituisce provider, modello, endpoint base, chiave configurata (booleano e ultimi 4 caratteri al massimo), sorgente della configurazione (\texttt{env}/\texttt{db}/\texttt{none}) e opzione solo-dati-aggregati. La chiave non è mai restituita da nessuna API.
-    \item \textbf{Salvataggio:} \texttt{PUT /api/admin/ai-config}, protetto da \texttt{AdminTokenFilter} (intestazione \texttt{X-Admin-Token}); senza \texttt{TEPO\_ADMIN\_TOKEN} sul server le impostazioni sono in sola lettura. La chiave è write-only (assente = invariata, stringa vuota = rimozione), salvata cifrata AES-GCM in tabella \texttt{ai\_config} con master key da ambiente \texttt{TEPO\_AI\_MASTER\_KEY}; mai in \texttt{localStorage}, log o URL. Le variabili d'ambiente del provider hanno precedenza sulla configurazione salvata; il salvataggio vale senza riavvio.
-    \item \textbf{Verifica connessione:} \texttt{POST /api/admin/ai-config/test}, stessa protezione, timeout breve ed esito strutturato (ok, errore provider, timeout) senza esporre la chiave. In caso di fallimento l'assistente resta in modalità rule-based.
+    \item \textbf{Stato esteso:} \texttt{GET /api/ai/status} restituisce provider, modello ed endpoint della configurazione attiva, chiave configurata (booleano e ultimi 4 caratteri al massimo), sorgente (\texttt{env}/\texttt{db}/\texttt{none}), opzione solo-dati-aggregati e l'elenco delle configurazioni salvate (identificativo, etichetta, provider, modello, ultime 4 cifre, attiva sì/no). La chiave non è mai restituita da nessuna API: è \textbf{write-only}.
+    \item \textbf{Salvataggio, attivazione, rimozione:} \texttt{PUT /api/admin/ai-config} (identificativo assente = nuova configurazione, presente = modifica), \texttt{POST /api/admin/ai-config/\{id\}/activate} e \texttt{DELETE /api/admin/ai-config/\{id\}}, protetti da \texttt{AdminTokenFilter} (intestazione \texttt{X-Admin-Token}); senza \texttt{TEPO\_ADMIN\_TOKEN} sul server le impostazioni sono in sola lettura. La chiave è write-only (assente = invariata in modifica, stringa vuota = rimozione) e non finisce mai in \texttt{localStorage}, log, audit o URL. Le variabili d'ambiente del provider hanno precedenza sulle configurazioni salvate; salvataggio e cambio attiva valgono senza riavvio.
+    \item \textbf{Cifratura a riposo:} ogni chiave è salvata cifrata \textbf{AES-GCM} (IV casuale per record) nella tabella \texttt{ai\_provider\_config}; la master key \texttt{TEPO\_AI\_MASTER\_KEY} sta nelle variabili d'ambiente del server, \textbf{separata dal database}: un dump del solo database non contiene chiavi in chiaro né materiale per decifrarle. Senza master key il salvataggio di una chiave viene rifiutato (fail-closed, HTTP 503).
+    \item \textbf{Deduplica senza esporre la chiave:} accanto al testo cifrato è salvata un'impronta HMAC-SHA256 della chiave calcolata con una sottochiave separata derivata dalla master key (separazione di dominio), con indice unico: non è un hash nudo della chiave e non aiuta a recuperarla. Le configurazioni precedenti a questa evoluzione, prive di impronta (la master key non è nel database e l'impronta non è calcolabile in SQL), vengono confrontate lato server sul valore decifrato, mai restituito, e l'impronta viene retrocompilata. La migrazione dello schema conserva configurazioni e chiavi cifrate esistenti.
+    \item \textbf{Trasporto:} in esercizio il servizio è esposto su \textbf{HTTPS} (terminazione TLS della piattaforma di hosting): token amministratore e chiave viaggiano solo su canale cifrato verso il server e, per i provider cloud, verso l'endpoint \texttt{https} del preset.
+    \item \textbf{Verifica connessione:} \texttt{POST /api/admin/ai-config/test}, stessa protezione, timeout breve ed esito strutturato (ok, errore provider, timeout) senza esporre la chiave; la chiave salvata viene riusata solo per la configurazione in modifica e solo verso il suo endpoint. In caso di fallimento l'assistente resta in modalità rule-based.
     \item \textbf{Validazione endpoint anti-SSRF:} preset bloccati sul proprio endpoint; personalizzato solo \texttt{https} verso host pubblici (rifiutati loopback, rete privata, link-local e metadata cloud); Ollama solo su localhost; redirect mai seguiti.
     \item \textbf{Mascheramento dati:} di default verso il provider vanno solo codici \texttt{ED-001}/\texttt{INT-001} e fasce di consumo aggregato, mai nomi, indirizzi o serie mensili; la mappatura codice-edificio resta sul server e la proposta viene riassociata agli edifici reali dal backend. Il testo libero dell'operatore viene inviato così com'è, con avviso in interfaccia. L'opzione solo-dati-aggregati è attiva di default e disattivabile solo da amministratore con avviso esplicito. Con Ollama locale nessun dato lascia il server; con provider cloud i dati mascherati vanno al provider selezionato. Cambi di configurazione e prompt sanitizzati sono registrati in audit lato server (\texttt{ai\_audit}), senza chiavi.
+    \item \textbf{Limiti onesti del modello:} chi possiede il token amministratore non può leggere una chiave salvata, ma può \emph{usarla} (attivando la configurazione e facendo chiamare il provider dal server) e può \emph{sostituirla o rimuoverla}: il token va quindi custodito come una credenziale. Master key e database ottenuti \emph{insieme} compromettono le chiavi salvate, perché la decifratura avviene lato server. Infine l'account della piattaforma di hosting (Render), che controlla variabili d'ambiente, database e deploy, è il perimetro di sicurezza effettivo del sistema: la protezione descritta vale contro letture accidentali, dump del solo database ed esposizione via API, non contro chi controlla l'hosting.
 \end{itemize}
