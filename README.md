@@ -43,7 +43,7 @@ In conformità alle direttive del corso per l'A.A. 2026/2027, il documento D2 un
 7. **Frontend Architecture e User Experience** (`sections/07_Frontend_UX.tex`):
    - Architettura della SPA React 18, gestione dello stato di sessione A/B e routing.
    - Design System "Strumento Civico" (doppio registro *Relazione* / *Sala Operativa*, accessibilità WCAG 2.1 AA, tavolozza comandi `Ctrl+K`).
-   - Schede analitiche e screenshot reali delle 9 viste operative dell'applicazione.
+   - Schede analitiche e screenshot reali delle viste operative dell'applicazione.
 8. **Deployment e Infrastruttura di Esercizio** (`sections/08_Deployment_Esercizio.tex`):
    - Containerizzazione con immagini Docker multi-stage (backend e frontend).
    - Orchestrazione locale con `docker-compose.yaml`.
@@ -73,7 +73,7 @@ pdflatex D2_main.tex
 pdflatex D2_main.tex
 ```
 
-Il documento compilato finale è disponibile direttamente in questo repository nel file [`D2.pdf`](./D2.pdf).
+Il PDF si genera dai sorgenti con i comandi sopra; le release del deliverable, quando pubblicate, allegano il PDF compilato.
 
 ### Sincronizzazione con Overleaf
 Il repository è predisposto per l'importazione diretta o la sincronizzazione Git con [Overleaf](https://www.overleaf.com):
