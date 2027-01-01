@@ -38,7 +38,7 @@ Il \textbf{protocollo di audit} per dichiarare la conformità è: strumento auto
 Per massimizzare la produttività degli utenti esperti, la shell integra una tavolozza comandi attivabile globalmente tramite la combinazione di tasti \texttt{Ctrl+K} (oppure \texttt{Cmd+K} su macOS). Essa consente di ricercare istantaneamente qualsiasi edificio per nome o indirizzo, navigare verso le viste decisionali, commutare il tema visivo ed eseguire l'ottimizzazione senza distogliere le mani dalla tastiera.
 
 \subsection{Analisi Dettagliata delle Viste Operative dell'Applicazione}
-Il percorso decisionale di TEPO si articola in dieci viste in navigazione (Dashboard, Scenario, Risultato, Confronto, Sensibilità, Edifici, Interventi, Mappa, Import, Impostazioni AI), analizzate di seguito con riferimento agli screenshot reali estratti dal sistema in esecuzione; per la vista Impostazioni AI non è incluso uno screenshot e il comportamento è descritto nella Sezione~\ref{sec:specifiche_web_api}.
+Il percorso decisionale di TEPO si articola in undici viste in navigazione (Dashboard, Scenario, Risultato, Confronto, Sensibilità, Edifici, Interventi, Mappa, Import, Assistente AI, Impostazioni AI), analizzate di seguito con riferimento agli screenshot reali estratti dal sistema in esecuzione; per la vista Impostazioni AI non è incluso uno screenshot e il comportamento è descritto nella Sezione~\ref{sec:specifiche_web_api}.
 
 \subsubsection{1. Dashboard di Controllo}
 Costituisce la pagina iniziale del sistema. Espone un cruscotto sintetico con quattro indicatori chiave (KPI) sul patrimonio analizzato: numero totale di edifici (100), interventi disponibili (300), potenziale di risparmio energetico complessivo e scorciatoie per l'avvio immediato di una nuova ottimizzazione.
@@ -110,7 +110,7 @@ La vista \texttt{ScenarioBuilder} (Figura~\ref{fig:screen_scenario}) rappresenta
     \item \textbf{Parametri Finanziari e Obiettivo:} Cursore numerico per l'impostazione del budget e selezione dell'obiettivo prioritario tra kWh, \euro{} e CO\textsubscript{2};
     \item \textbf{Selezione Candidati:} Selezione rapida per edificio o tipologia con conteggio in tempo reale del budget teorico impegnato;
     \item \textbf{Regole e Vincoli di Policy:} Configurazione di vincoli di mutua esclusione tra interventi, dipendenze tecnologiche di prerequisito e limiti massimi;
-    \item \textbf{Pannello Assistente AI:} Modulo a scomparsa per la compilazione guidata da testo naturale con revisione umana.
+    \item \textbf{Collegamento Assistente AI:} La chat assistente vive nella sezione dedicata \emph{Assistente AI} (gruppo di navigazione proprio, separata dalle Impostazioni AI di amministrazione); da Scenario resta un collegamento contestuale e una proposta accettata lì torna qui con budget, obiettivo e candidati caricati da rivedere.
 \end{itemize}
 
 \begin{figure}[H]
