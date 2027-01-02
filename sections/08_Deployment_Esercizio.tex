@@ -10,7 +10,7 @@ L'architettura dei container adotta il pattern delle \textbf{Multi-Stage Build},
 L'immagine di backend impiega due stadi distinti:
 \begin{enumerate}[leftmargin=1.5em, itemsep=0.2em]
     \item \textbf{Stage di Build (Maven + JDK 21):} Basato su \texttt{maven:3.9-eclipse-temurin-21}. Esegue il download delle dipendenze, scarica ed estrae i binari C++ nativi multipiattaforma di Google OR-Tools per Linux x86\_64 e compila il pacchetto JAR eseguibile;
-    \item \textbf{Stage di Runtime (JRE 21 Minimale):} Basato sull'immagine ufficiale \texttt{eclipse-temurin:21-jre-jammy}. Copia esclusivamente l'archivio compilato \texttt{tepo-backend.jar}, isola l'utente di sistema per ragioni di sicurezza e configura il binding dinamico della porta di ascolto attraverso la variabile d'ambiente \texttt{\$\{PORT:8080\}}.
+    \item \textbf{Stage di Runtime (JRE 21 Minimale):} Basato sull'immagine ufficiale \texttt{eclipse-temurin:21-jre} (runtime \texttt{eclipse-temurin:21-jre}). Copia esclusivamente l'archivio compilato \texttt{tepo-backend.jar}, isola l'utente di sistema per ragioni di sicurezza e configura il binding dinamico della porta di ascolto attraverso la variabile d'ambiente \texttt{\$\{PORT:8080\}}.
 \end{enumerate}
 
 \subsubsection{Immagine Docker del Frontend (\texttt{frontend/Dockerfile})}
@@ -85,7 +85,7 @@ L'ambiente di collaudo pubblico accessibile da commissione e utenti è distribui
     \url{https://tepo.onrender.com}
 \end{center}
 
-Il deployment è interamente automatizzato secondo i principi dell'\textbf{Infrastructure-as-Code} (IaC) per mezzo del file di specifica \texttt{render.yaml} presente nella radice del repository:
+La configurazione del servizio segue i principi dell'\textbf{Infrastructure-as-Code} (IaC) tramite il file \texttt{render.yaml} nella radice del repository. Il deploy da CI via hook Render avviene solo se il secret dell'hook è configurato: allo stato attuale non lo è, quindi ogni pubblicazione è un deploy manuale dalla dashboard Render.
 
 \begin{lstlisting}[caption={Estratto del blueprint Infrastructure-as-Code render.yaml.}]
 services:
@@ -108,6 +108,8 @@ services:
       - key: DB_PASSWORD
         sync: false
       - key: TEPO_ADMIN_TOKEN
+        sync: false
+      - key: VITE_GOOGLE_MAPS_API_KEY
         sync: false
       - key: TEPO_SOLVER_PRIMARY_TIMEOUT
         value: "10"
@@ -165,6 +167,6 @@ Tale approccio risolve le credenziali di produzione al boot dell'applicazione se
 
 Per l'ambiente demo su Render \textbf{non sono disponibili misure prestazionali registrate con protocollo, strumento e condizioni dichiarati}, e nessun livello di servizio (SLA) è contrattualmente definito: la demo gira sul piano gratuito della piattaforma, senza garanzie di disponibilità e con possibile avvio a freddo dopo inattività. Di conseguenza questo documento non dichiara tempi di risposta, tempi del solver, impronta di memoria o percentuali di disponibilità come valori rilevati.
 
-Ciò che è verificabile nel repository sono i \textbf{limiti configurati} del solver: in \texttt{render.yaml} i timeout CP-SAT sono impostati a 10 secondi per la risoluzione primaria, 3 secondi per la secondaria e 1 secondo per il passo lessicografico (\texttt{TEPO\_SOLVER\_PRIMARY\_TIMEOUT}, \texttt{TEPO\_SOLVER\_SECONDARY\_TIMEOUT}, \texttt{TEPO\_SOLVER\_LEX\_TIMEOUT}); al raggiungimento di un timeout la risposta dichiara lo stato del solver e l'eventuale mancata prova di ottimalità, senza presentare il risultato come ottimo dimostrato. Il dataset demo sintetico conta 100 edifici e 300 interventi (\texttt{DemoDataLoader}).
+Ciò che è verificabile nel repository sono i \textbf{limiti configurati} del solver: in \texttt{render.yaml} i timeout CP-SAT sono impostati a 10 secondi per la risoluzione primaria, 3 secondi per la secondaria e 1 secondo per il passo lessicografico (\texttt{TEPO\_SOLVER\_PRIMARY\_TIMEOUT}, \texttt{TEPO\_SOLVER\_SECONDARY\_TIMEOUT}, \texttt{TEPO\_SOLVER\_LEX\_TIMEOUT}); al raggiungimento di un timeout la risposta dichiara lo stato del solver e l'eventuale mancata prova di ottimalità, senza presentare il risultato come ottimo dimostrato. Il dataset demo sintetico conta 100 edifici demo sintetici (coordinate sintetiche su Trento) e 300 interventi (\texttt{DemoDataLoader}).
 
 Gli \textbf{obiettivi prestazionali} da verificare, non ancora misurati, sono: risposte delle API di lettura percepite come immediate dall'operatore, ottimizzazione completata entro i timeout configurati sul dataset demo, sweep di sensibilità a 11 punti completato senza bloccare l'interfaccia. Il \textbf{protocollo di misura} per trasformarli in valori dichiarabili è: (1) ambiente e commit registrati, istanza già avviata (avvio a freddo misurato separatamente); (2) almeno 30 ripetizioni per endpoint di lettura (\texttt{GET /api/buildings}, \texttt{GET /api/interventions}) con p50 e p95 riportati; (3) ottimizzazione sui 300 candidati demo con obiettivo e vincoli dichiarati, tempo totale e per passo di tie-break; (4) sweep di sensibilità a 11 punti sugli stessi candidati; (5) memoria del processo backend a regime; (6) data, strumento e condizioni pubblicati insieme ai valori. Finché una misura eseguita con questo protocollo non è registrata, ogni numero prestazionale va considerato un obiettivo, non un risultato; la misura resta un debito aperto (Sezione~\ref{sec:tracciabilita_conclusioni}).

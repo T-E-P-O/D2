@@ -10,24 +10,27 @@ In conformità alle direttive didattiche per l'anno accademico 2026/2027, la doc
 Gli obiettivi primari di questo deliverable sono:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.3em]
     \item \textbf{Documentare il processo di sviluppo iterativo e incrementale}, strutturato in quattro sprint sequenziali con le relative specifiche, DoR, DoD, piani di implementazione, test automatici e retrospettive critiche.
-    \item \textbf{Illustrare l'organizzazione del repository e l'infrastruttura di Continuous Integration e Continuous Deployment (CI/CD)}, assicurando la tracciabilità delle modifiche, la qualità del codice e l'automatizzazione del rilascio.
+    \item \textbf{Illustrare l'organizzazione del repository e l'infrastruttura di Continuous Integration e Continuous Deployment (CI/CD)}, assicurando la tracciabilità delle modifiche, la qualità del codice e l'automatizzazione delle verifiche (il deploy via hook richiede il secret configurato; attualmente è manuale da dashboard Render).
     \item \textbf{Fornire la modellazione architetturale e strutturale completa}, mediante diagrammi UML standardizzati dei componenti, delle classi e delle sequenze d'interazione, evidenziandone la progressione da una vista iniziale al modello finale integrato.
     \item \textbf{Formalizzare le specifiche delle Web API RESTful}, corredate da schemi JSON di richiesta e risposta, vincoli semantici e codici di stato HTTP, conformemente allo standard OpenAPI 3.0.
     \item \textbf{Dettagliare l'ingegneria del Front-End}, analizzando la resa a runtime del design system civico, le logiche applicative reattive e le funzionalità di supporto decisionale dell'operatore tecnico.
     \item \textbf{Specificare l'infrastruttura di containerizzazione e deployment in ambiente cloud}, garantendo l'accessibilità pubblica del prototipo collaudato sulla piattaforma Render all'indirizzo \url{https://tepo.onrender.com}.
 \end{itemize}
 
+\subsection{Registro delle modifiche}
+\textbf{Versione 1.4 (2 gennaio 2027).} Allineamento del documento a TEPO \texttt{main} del 2 gennaio 2027: Assistente AI conversazionale con instradamento per intento, più chiavi AI per provider con una configurazione attiva, import CSV salvati come dataset attivabili, mappa Google Maps principale con fallback OpenStreetMap, stampa A4 del portafoglio, 29 operazioni API su 25 percorsi (9 controller), figure reali del frontend finale e temi \emph{Chiaro}/\emph{Scuro}. Le coperture parziali e i debiti aperti restano dichiarati in Sezione~\ref{sec:tracciabilita_conclusioni}. Strumenti di sviluppo, allineati al D3: GitHub, Overleaf, Docker/Render, OpenCode e HyperFrames per il video.
+
 \subsection{Principi Guida e Filosofia Decisionale}
 Il contesto applicativo della Pubblica Amministrazione impone requisiti stringenti di trasparenza, equità procedurale e responsabilità amministrativa. Un sistema di supporto decisionale destinato a guidare l'allocazione di risorse economiche pubbliche per l'efficientamento energetico non può e non deve configurarsi come una ``scatola nera'' imperscrutabile. Al contrario, ogni output deve poter essere ricostruito, giustificato e difeso in sede tecnica e istituzionale.
 Su queste basi poggiano i quattro pilastri fondanti di TEPO:
 
-\paragraph{1. Sovranità Umana: ``L'AI propone, l'utente confronta, il Comune decide''}
+\paragraph{1. Sovranità Umana: ``L'AI propone. L'utente confronta. Il Comune decide.''}
 TEPO rifiuta qualsiasi forma di automazione prescrittiva non controllata. L'intelligenza artificiale generativa o le euristiche probabilistiche non hanno facoltà deliberativa né accesso in scrittura ai dati di stato del sistema. L'eventuale modulo AI funge unicamente da assistente conversazionale human-in-the-loop per agevolare la formulazione parametrica delle richieste in linguaggio naturale. L'operatore tecnico mantiene il pieno controllo: revisiona i parametri, esamina i vincoli, confronta gli scenari alternativi e sottopone le risultanze al decisore amministrativo, a cui solo spetta la responsabilità dell'atto decisionale.
 
 \paragraph{2. Determinismo e Riproducibilità Matematica}
-A parità di dati di catalogo, budget allocato, obiettivo selezionato e vincoli imposti, TEPO garantisce in modo assoluto l'ottenimento della medesima soluzione ottima, indipendentemente dall'ordine con cui le alternative sono memorizzate nel database o dall'ambiente di esecuzione. Questo risultato è garantito da:
+A parità di dati di catalogo, budget allocato, obiettivo selezionato e vincoli imposti, TEPO restituisce la medesima soluzione a parità di input; l'ottimalità è provata solo quando il solver chiude con stato \texttt{OPTIMAL} entro i timeout configurati, e in caso contrario la risposta dichiara lo stato e la mancata prova, indipendentemente dall'ordine con cui le alternative sono memorizzate nel database o dall'ambiente di esecuzione. Questo risultato è garantito da:
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Solver Esatto MILP/CP-SAT:} Formulazione rigorosa come problema di ottimizzazione combinatoria (0-1 Knapsack multidimensionale con vincoli logici booleani), risolto con garanzia matematica di ottimalità globale tramite branch-and-cut e satisfiability propagation.
+    \item \textbf{Solver Esatto MILP/CP-SAT:} Formulazione rigorosa come problema di ottimizzazione combinatoria (0-1 Knapsack multidimensionale con vincoli logici booleani), risolto con prova di ottimalità globale quando il solver chiude con stato \texttt{OPTIMAL} entro i timeout configurati (branch-and-cut e satisfiability propagation).
     \item \textbf{Tie-Break Lessicografico Canonico a 4 Passi:} Eliminazione dell'arbitrarietà nelle soluzioni a parità di valore obiettivo attraverso una cascata deterministica (massimizzazione beneficio primario $\to$ minimizzazione costo complessivo $\to$ minimizzazione numero interventi $\to$ spareggio lessicografico sugli identificativi).
     \item \textbf{Hash Canonico del Problema ($H(P)$):} Calcolo crittografico SHA-256 su una serializzazione canonica ordinata dei parametri di scenario e dei candidati, registrato in audit trail per certificare l'integrità del calcolo.
 \end{itemize}
@@ -36,7 +39,7 @@ A parità di dati di catalogo, budget allocato, obiettivo selezionato e vincoli 
 La mancata selezione di un intervento non viene mai lasciata all'interpretazione dell'utente. TEPO integra un motore di spiegazione deterministico che analizza lo stato della soluzione e classifica ogni intervento secondo una tassonomia esplicita di causali (incluso per contributo ottimo; escluso per barriera di budget residuo; escluso per violazione di mutua esclusione; escluso per mancato soddisfacimento del prerequisito; escluso per saturazione del limite di tipologia; causa non determinabile localmente).
 
 \paragraph{4. Integrità e Neutralità del Dato}
-Il sistema opera su un dataset sintetico dimostrativo composto da 100 edifici comunali e 300 opzioni di intervento suddivise su 6 tipologie tecnologiche. La natura dimostrativa e non ufficiale del dato è esposta continuativamente in ogni schermata dell'interfaccia mediante il badge permanente ``DEMO'', scongiurando qualsiasi fraintendimento circa il valore formale delle stime visualizzate.
+Il sistema opera su un dataset sintetico dimostrativo composto da 100 edifici demo sintetici (coordinate sintetiche su Trento, mai dati reali del Comune) e 300 opzioni di intervento suddivise su 6 tipologie tecnologiche. La natura dimostrativa e non ufficiale del dato è esposta continuativamente in ogni schermata dell'interfaccia mediante il badge permanente ``DEMO'', scongiurando qualsiasi fraintendimento circa il valore formale delle stime visualizzate.
 
 \subsection{Stack Tecnologico e Scelte Ingegneristiche}
 L'architettura di TEPO è stata concepita secondo un modello stratificato a disaccoppiamento forte (Tiered Architecture), selezionando componenti di classe enterprise capaci di coniugare prestazioni computazionali, integrità dei dati e manutenibilità a lungo termine.
@@ -62,7 +65,7 @@ L'architettura di TEPO è stata concepita secondo un modello stratificato a disa
         % Client Tier
         \node[component, fill=cyan!10] (client) {
             \textbf{Presentation Tier: Client Web SPA}\\[2pt]
-            \footnotesize React 18 $\cdot$ TypeScript 5.5 $\cdot$ Vite 5 $\cdot$ Token CSS Civico $\cdot$ Leaflet GIS $\cdot$ SVG Accessibili
+            \footnotesize React 18 $\cdot$ TypeScript 5.5 $\cdot$ Vite 5 $\cdot$ Token CSS Civico $\cdot$ Google Maps / Leaflet (OSM) $\cdot$ SVG Accessibili
         };
 
         % Reverse Proxy / Gateway
@@ -93,7 +96,7 @@ L'architettura di TEPO è stata concepita secondo un modello stratificato a disa
         % Persistence Tier
         \node[database, below=0.75cm of $(solver.south)!0.5!(ai.south)$] (db) {
             \textbf{Persistence Tier: PostgreSQL 16 Relational Engine}\\[2pt]
-            \footnotesize Schema Versionato con Flyway V1--V4 $\cdot$ Integrità Referenziale FK $\cdot$ Transazioni ACID
+            \footnotesize Schema Versionato con Flyway V1--V7 $\cdot$ Integrità Referenziale FK $\cdot$ Transazioni ACID
         };
 
         % Connectors with clear non-overlapping labels
@@ -121,15 +124,15 @@ La Tabella~\ref{tab:stack_tecnologico} riassume la configurazione analitica dei 
 \toprule
 \textbf{Ambito} & \textbf{Tecnologia Selezionata} & \textbf{Motivazione e Ruolo Architetturale} \\
 \midrule
-Linguaggio Backend & Java 21 LTS & Tipizzazione statica forte, Virtual Threads (Project Loom) per alta scalabilità I/O, robustezza del runtime enterprise. \\
+Linguaggio Backend & Java 21 LTS & Tipizzazione statica forte e robustezza del runtime enterprise; nessun Virtual Thread è configurato. \\
 Framework Backend & Spring Boot 3.3.4 & Inversion of Control, configurazione modulare, validazione dichiarativa dei DTO, integrazione nativa con OpenAPI/Swagger. \\
 Solver Matematico & Google OR-Tools CP-SAT 9.11 & Risoluzione esatta di problemi di Constraint Programming e Integer Programming; supporto nativo a vincoli logici booleani con implicazione; performance ottimali garantite dal core C++ compilato e interfacciato tramite Java Native Interface (JNI). \\
 Database Relazionale & PostgreSQL 16 & Motore open source robusto, supporto per indici B-Tree avanzati, gestione delle chiavi esterne per garantire l'integrità referenziale, transazioni serializzabili. \\
-Database Migration & Flyway 10 & Versionamento deterministico dello schema relazionale (\path{V1__init.sql}, \allowbreak\mbox{\texttt{V2\_\_optimization\_runs.sql}}); allineamento automatico tra ambienti di test, locale e cloud. \\
+Database Migration & Flyway 10 & Versionamento deterministico dello schema relazionale (migrazioni V1--V7: catalogo, run, snapshot e revisione catalogo, configurazione e audit AI, dataset di import, chiavi AI multiple); allineamento automatico tra ambienti di test, locale e cloud. \\
 Linguaggio Frontend & TypeScript 5.5 & Tipizzazione statica end-to-end allineata ai contratti DTO del backend, prevenzione di errori di runtime e manutenibilità. \\
 Libreria UI Frontend & React 18 & Modello a componenti dichiarativo, gestione dello stato reattivo e concorrente, facilità di composizione delle viste decisionali. \\
 Tooling \& Bundler & Vite 5 & Server di sviluppo ultra-rapido (ESM nativo), ottimizzazione del bundle di produzione, integrazione nativa con suite Vitest. \\
-Cartografia \& GIS & Leaflet 1.9 & Rendering di mappe interattive georeferenziate, clustering degli edifici di Trento, visualizzazione ad alto contrasto con supporto dark mode senza dipendenze proprietarie. \\
+Cartografia \& GIS & Google Maps + Leaflet 1.9 (OSM) & Mappa principale Google Maps quando è configurata la chiave; fallback automatico o scelta manuale su OpenStreetMap, con Leaflet solo come livello OSM. Nessun clustering e nessun dato catastale. \\
 Containerizzazione & Docker \& Docker Compose & Multi-stage build per la minimizzazione delle immagini, isolamento completo delle dipendenze, parità garantita tra sviluppo locale e cloud. \\
 Piattaforma Cloud & Render (PaaS) & Hosting nativo di container Docker, gestione integrata di istanze PostgreSQL con TLS, Infrastructure-as-Code via \texttt{render.yaml}. \\
 \bottomrule
@@ -146,7 +149,7 @@ Durante le fasi di concezione architetturale sono state vagliate molteplici alte
 Sebbene Node.js ed Express costituiscano uno standard diffuso per lo sviluppo web rapido, l'ecosistema Node.js presenta gravi lacune nell'ambito dell'ottimizzazione combinatoria esatta. Non esistono librerie JavaScript o TypeScript mature capaci di risolvere problemi MILP/CP-SAT complessi con la medesima efficienza, stabilità e supporto ai vincoli logici booleani garantiti da Google OR-Tools. I wrapper non ufficiali per Node.js risultano obsoleti o vincolati a runtime C++ esterni instabili. L'adozione di Java 21 e Spring Boot ha consentito l'integrazione nativa dei binari ufficiali di OR-Tools tramite JNI, beneficiando al contempo della rigorosa tipizzazione statica e della gestione affidabile del pool di connessioni JDBC (HikariCP).
 
 \subsubsection{Ottimizzazione: Solver Esatto CP-SAT vs Euristica Greedy}
-In fase preliminare è stata analizzata la possibilità di adottare un approccio euristico-ingolosito (Greedy basato sul rapporto beneficio/costo $\frac{\Delta B}{C}$). Come ampiamente dimostrato nei test sperimentali condotti nel repository (`GreedyBaselineComparisonTest`), l'approccio greedy fallisce sistematicamente nel garantire l'ottimo globale in presenza di vincoli di budget e vincoli logici (incompatibilità e prerequisiti), producendo scostamenti sub-ottimali fino al 18\% del valore obiettivo. L'adozione del solver esatto CP-SAT, accompagnato dal protocollo di spareggio lessicografico deterministico, assicura la certificazione formale dell'ottimalità richiesta per legge e per rigore metodologico negli atti della PA.
+In fase preliminare è stata analizzata la possibilità di adottare un approccio euristico-ingolosito (Greedy basato sul rapporto beneficio/costo $\frac{\Delta B}{C}$). Come ampiamente dimostrato nei test sperimentali condotti nel repository (`GreedyBaselineComparisonTest`), l'approccio greedy fallisce sistematicamente nel garantire l'ottimo globale in presenza di vincoli di budget e vincoli logici (incompatibilità e prerequisiti), producendo soluzioni sub-ottimali senza alcuna garanzia sul divario dall'ottimo. L'adozione del solver esatto CP-SAT, accompagnato dal protocollo di spareggio lessicografico deterministico, fornisce la prova di ottimalità quando il solver chiude con stato \texttt{OPTIMAL} entro i timeout configurati.
 
 \subsubsection{Persistenza: Database Relazionale (PostgreSQL) vs Documentale (MongoDB)}
 Il dominio di TEPO è caratterizzato da relazioni strutturali stringenti: edifici, interventi, tipologie e scenari sono legati da dipendenze referenziali precise. Un database orientato ai documenti avrebbe richiesto la duplicazione dei dati o la gestione manuale a livello applicativo dell'integrità referenziale, esponendo il sistema al rischio di orfani o incoerenze durante le operazioni di importazione CSV. PostgreSQL ha garantito vincoli di chiave esterna (`FOREIGN KEY`), indici composti mirati e transazioni conformi allo standard ACID, preservando la consistenza dello stato applicativo anche in caso di anomalie improvvise.

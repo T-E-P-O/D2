@@ -6,7 +6,7 @@ Al fine di strutturare il percorso di implementazione in moduli coerenti ed evol
 
 \begin{enumerate}[leftmargin=1.8em, itemsep=0.4em]
     \item \textbf{EP-01 --- Gestione del Patrimonio Edilizio e Catalogo Interventi:}
-    Comprende le funzionalità di consultazione, esplorazione e georeferenziazione degli edifici comunali e delle opzioni di efficientamento tecnologico disponibili. Include la visualizzazione cartografica interattiva su mappa di Trento e l'indicazione permanente della provenienza sintetica del dato a garanzia della trasparenza amministrativa.
+    Comprende le funzionalità di consultazione, esplorazione e georeferenziazione degli edifici demo sintetici e delle opzioni di efficientamento tecnologico disponibili. Include la visualizzazione cartografica interattiva su mappa di Trento e l'indicazione permanente della provenienza sintetica del dato a garanzia della trasparenza amministrativa.
     \emph{Traccia requisiti D1: RF-01, RF-02, RF-03, RF-04, RF-18, RF-19; RNF-07, RNF-08, RNF-12; US-01, US-02, US-03, US-16, US-17.}
 
     \item \textbf{EP-02 --- Scenario Building e Vincoli Tecnici di Policy:}
@@ -22,7 +22,7 @@ Al fine di strutturare il percorso di implementazione in moduli coerenti ed evol
     \emph{Traccia requisiti D1: RF-13, RF-14, RF-15; US-11, US-12, US-13.}
 
     \item \textbf{EP-05 --- Assistente AI Sovrintendente e Importazione Dati:}
-    Include i componenti avanzati di supporto e integrazione: l'assistente in linguaggio naturale, senza stato e con proposta soggetta ad approvazione esplicita, secondo il pattern human-in-the-loop con fallback deterministico a regole, e il wizard di caricamento degli edifici da fogli CSV con parsing tollerante, validazione a secco (dry-run) e commit delle sole righe valide, con riconciliazione degli scarti.
+    Include i componenti avanzati di supporto e integrazione: l'assistente in linguaggio naturale, senza stato e con proposta soggetta ad approvazione esplicita, secondo il pattern human-in-the-loop con fallback deterministico a regole, e il wizard di caricamento degli edifici da fogli CSV con parsing tollerante, validazione a secco (dry-run) e commit transazionale come dataset salvato e attivabile, con scarti riportati e righe esistenti non aggiornate.
     \emph{Traccia requisiti D1: RF-05, RF-16, RF-17; RNF-06; US-04, US-14, US-15.}
 \end{enumerate}
 
@@ -33,7 +33,7 @@ La pianificazione delle attività di sviluppo ha fatto ricorso a metriche agili 
     \item \textbf{Prioritizzazione MoSCoW:} Ciascun elemento del backlog è stato classificato secondo le quattro categorie formali:
     \begin{itemize}[leftmargin=1.2em, itemsep=0.15em]
         \item \textbf{Must have (M):} Requisiti irrinunciabili senza i quali il sistema non può assolvere la sua funzione essenziale (core di ottimizzazione, catalogo, scenari base).
-        \item \textbf{Should have (S):} Funzionalità di alto valore operativo per l'operatore tecnico (spiegazioni deterministiche, confronto What-If, mappa interattiva, accessibilità e doppio registro visivo).
+        \item \textbf{Should have (S):} Funzionalità di alto valore operativo per l'operatore tecnico (spiegazioni deterministiche, confronto What-If, mappa interattiva, accessibilità e temi Chiaro/Scuro).
         \item \textbf{Could have (C):} Funzionalità analitiche avanzate o di supporto all'usabilità (analisi di sensibilità parametrica, assistente AI opzionale).
         \item \textbf{Won't have (W) per questo rilascio:} Funzionalità identificate ma escluse dalla baseline (es. ottimizzazione multi-periodo su più annualità di bilancio, integrazione diretta con il catasto comunale).
     \end{itemize}
@@ -100,8 +100,8 @@ La Tabella~\ref{tab:product_backlog} illustra il Product Backlog integrale di TE
 \midrule
 \textbf{US-11} & Assistente AI Human-in-the-Loop & EP-05 & RF-11 & 5 & Could & Sprint 4 (Completata) \\
 \textbf{US-12} & Fallback Rule-Based Locale & EP-05 & RF-11 & 3 & Should & Sprint 4 (Completata) \\
-\textbf{US-13} & Accessibilità e Temi (Relazione/Sala) & EP-01 & \mbox{RNF-01} & 5 & Should & Sprint 4 (Completata) \\
-\textbf{US-15} & Esportazione Relazione e Stampa & EP-04 & \mbox{RNF-02} & 3 & Could & Sprint 4 (Completata) \\
+\textbf{US-13} & Accessibilità e Temi (Chiaro/Scuro) & EP-01 & \mbox{RNF-01} & 5 & Should & Sprint 4 (Completata) \\
+\textbf{US-15} & Esportazione e Stampa A4 & EP-04 & \mbox{RNF-02} & 3 & Could & Sprint 4 (Completata) \\
 \midrule
 \textbf{Totale} & \multicolumn{3}{l}{\textbf{15 User Story complessive}} & \textbf{87~SP} & \multicolumn{2}{r}{\textbf{Media: 21.75 SP / Sprint}} \\
 \end{longtable}

@@ -28,7 +28,7 @@ TEPO/
 |   |   |   `-- resources/
 |   |   |       |-- application.yaml       # Configurazione base e timeout solver
 |   |   |       |-- application-demo.yaml  # Profilo demo (dataset sintetico)
-|   |   |       `-- db/migration/          # Migrazioni Flyway V1--V4
+|   |   |       `-- db/migration/          # Migrazioni Flyway V1--V7
 |   |   `-- test/java/it/unitn/tepo/  # Suite test backend (JUnit, contratto OpenAPI)
 |   |-- Dockerfile                 # Immagine multi-stage backend (Maven + JRE 21)
 |   `-- pom.xml                    # Gestione dipendenze Maven e OR-Tools native
@@ -38,7 +38,7 @@ TEPO/
 |   |   |-- components/            # Shell, grafici SVG, mappa, scenario, UI
 |   |   |-- hooks/                 # Custom React hooks (async, session, theme)
 |   |   |-- lib/                   # Navigazione, formattazione, provider AI, derivazioni
-|   |   |-- pages/                 # 10 viste in navigazione + pagina non trovato
+|   |   |-- pages/                 # 11 viste in navigazione + pagina non trovato
 |   |   |-- services/              # Client API REST tipizzato e store sessione
 |   |   |-- styles/                # Token e fogli per pagina del design system civico
 |   |   |-- test/                  # Suite test frontend Vitest
@@ -63,7 +63,7 @@ TEPO/
 `-- render.yaml                    # Blueprint Infrastructure-as-Code per Render
 \end{lstlisting}
 
-\textbf{Stato verificato (31/12/2026).} L'albero e la pipeline descritti in questa sezione sono stati rigenerati e verificati percorso per percorso sul ramo \texttt{main} del repository \texttt{T-E-P-O/TEPO} (albero verificato sul commit \texttt{8867748}; planner a timeline e correzione overscroll mergiati successivamente nella stessa giornata), che contiene prodotto, workflow CI, file di deploy, specifica \texttt{oas3.yaml}, suite di test backend e frontend, protezione delle scritture con token amministratore ed errori RFC 7807. Le undici viste in navigazione sono Dashboard, Scenario, Risultato, Confronto, Sensibilità, Edifici, Interventi, Mappa, Import, Assistente AI e Impostazioni AI. Lavori ancora in corso su rami separati (rimozione dei vincoli demo fissi, estensioni dell'assistente AI e delle configurazioni provider, gestione degli import salvati, stampa del portafoglio) non fanno parte di questo stato e sono dichiarati tra i debiti aperti nella Sezione~\ref{sec:tracciabilita_conclusioni}.
+\textbf{Stato verificato (2 gennaio 2027).} L'albero e la pipeline descritti in questa sezione sono verificati sul ramo \texttt{main} del repository \texttt{T-E-P-O/TEPO} al 2 gennaio 2027, che contiene prodotto, workflow CI, file di deploy, specifica \texttt{oas3.yaml} (29 operazioni su 25 percorsi, 9 controller), suite di test backend e frontend, protezione delle scritture con token amministratore ed errori RFC 7807. Le undici viste in navigazione sono Dashboard, Scenario, Risultato, Confronto, Sensibilità, Edifici, Interventi, Mappa, Import, Assistente AI e Impostazioni AI. Vincoli include/exclude scelti dall'utente, spiegazione e chat dell'Assistente AI, più chiavi AI per provider, import salvati, stampa A4 e superfici SEO/README sono su \texttt{main}; i debiti reali restanti sono dichiarati nella Sezione~\ref{sec:tracciabilita_conclusioni}.
 
 \subsection{Strategia di Branching e Convenzioni di Versione}
 Per garantire l'integrità del ramo principale di produzione (\texttt{main}) e favorire lo sviluppo concorrente e tracciabile, il team ha adottato una strategia di branching basata su \emph{Feature Branching} con revisione formale tramite Pull Request (PR) e verifica automatica in CI.
@@ -133,8 +133,8 @@ L'affidabilità del sistema è garantita da una pipeline di automazione configur
 
         % Bottom Node: Deploy Job
         \node[draw=tepogreen!80, fill=tepogreen!15, rounded corners=3pt, thick, align=center, text width=14.2cm, minimum height=0.9cm] (deploy_job) at (0, -5.85) {
-            \textbf{Job 3: deploy (Trigger Webhook Render PaaS)}\\[1pt]
-            \scriptsize Eseguito automaticamente solo su push a \texttt{main} e previo successo di Job 1 e Job 2
+            \textbf{Job 3: deploy (hook Render, solo se secret configurato)}\\[1pt]
+            \scriptsize Solo su push a \texttt{main}, dopo Job 1 e Job 2, e solo se il secret dell'hook è configurato
         };
 
         % Arrows from Trigger to Jobs
@@ -164,7 +164,7 @@ La Figura~\ref{fig:pipeline_ci} riassume il flusso, articolato in due job di tes
 \begin{enumerate}[leftmargin=1.5em, itemsep=0.3em]
     \item \textbf{\texttt{test-backend}}: Esegue in un ambiente pulito \texttt{ubuntu-latest} configurato con Eclipse Temurin JDK 21. Compila il sorgente Java, inizializza le librerie native C++ di Google OR-Tools ed esegue la suite completa di test automatici (unitari, di regressione, parità solver, integrazione web e contratto OpenAPI), esportando inoltre la specifica generata a runtime come artefatto \texttt{oas3} per il confronto con \texttt{oas3.yaml} versionato.
     \item \textbf{\texttt{test-frontend}}: Opera in ambiente \texttt{ubuntu-latest} con runtime Node.js 24. Installa in modo deterministico le dipendenze tramite \texttt{npm ci}, esegue la suite automatica con Vitest e React Testing Library, e infine compila il bundle statico di produzione verificando l'assenza di errori di sintassi o violazioni di tipo TypeScript.
-    \item \textbf{\texttt{deploy}}: Condizionato al superamento con esito positivo di entrambi i job di test e vincolato ai soli commit integrati sul ramo \texttt{main}. Invia una richiesta HTTP POST all'URL segreto del deploy hook della piattaforma Render, innescando la ricompilazione e la pubblicazione automatica in cloud dell'immagine Docker aggiornata, con aggiornamento progressivo dell'istanza.
+    \item \textbf{\texttt{deploy}}: Condizionato al superamento con esito positivo di entrambi i job di test, vincolato ai soli commit integrati sul ramo \texttt{main} e attivo solo se il secret dell'URL del deploy hook Render è configurato. Allo stato attuale il secret non è configurato, quindi il job non pubblica nulla e il deploy è manuale dalla dashboard Render.
 \end{enumerate}
 
 \subsection{Configurazione degli Ambienti e Manuale di Avvio}

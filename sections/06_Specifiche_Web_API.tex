@@ -2,14 +2,14 @@
 \label{sec:specifiche_web_api}
 
 \subsection{Standard Architetturale REST e Convenzioni di Sistema}
-Le Web API di TEPO costituiscono il contratto formale di interscambio tra il client web Single Page Application e i servizi applicativi di backend. L'interfaccia è progettata secondo i principi dell'architettura \textbf{REST} (\emph{Representational State Transfer}). Il contratto autoritativo è la specifica \textbf{OpenAPI 3.0.1} versionata in \texttt{oas3.yaml} nella radice del repository TEPO (approccio \emph{spec-first}): copre \textbf{22 operazioni} su 16 percorsi, esposte da \textbf{9 controller} (\texttt{Building}, \texttt{Intervention}, \texttt{Map}, \texttt{Scenario}, \texttt{Sensitivity}, \texttt{Ai}, \texttt{AiAdmin}, \texttt{Import}, \texttt{Audit}), ed è allineata alla specifica generata a runtime da un test di contratto in CI (\texttt{OpenApiContractTest}), che fallisce in caso di divergenza. In locale, fuori dal profilo demo, la documentazione interattiva Swagger UI è disponibile all'indirizzo \url{http://localhost:8080/swagger-ui.html} e la specifica generata a \texttt{/v3/api-docs}; nel profilo demo pubblico entrambe sono disabilitate e la specifica di consegna resta \texttt{oas3.yaml}. Gli esempi in questa sezione sono tratti dal dataset demo sintetico dichiarato (\texttt{DemoDataLoader}: edifici \texttt{BLD-001}--\texttt{BLD-100}, interventi \texttt{OPT-001} in poi) o etichettati come illustrativi; nessun esempio è presentato come dato reale del Comune.
+Le Web API di TEPO costituiscono il contratto formale di interscambio tra il client web Single Page Application e i servizi applicativi di backend. L'interfaccia è progettata secondo i principi dell'architettura \textbf{REST} (\emph{Representational State Transfer}). Il contratto autoritativo è la specifica \textbf{OpenAPI 3.0.1} versionata in \texttt{oas3.yaml} nella radice del repository TEPO (approccio \emph{spec-first}): copre \textbf{29 operazioni} su 25 percorsi, esposte da \textbf{9 controller} (\texttt{Building}, \texttt{Intervention}, \texttt{Map}, \texttt{Scenario}, \texttt{Sensitivity}, \texttt{Ai}, \texttt{AiAdmin}, \texttt{Import}, \texttt{Audit}), ed è allineata alla specifica generata a runtime da un test di contratto in CI (\texttt{OpenApiContractTest}), che fallisce in caso di divergenza. In locale, fuori dal profilo demo, la documentazione interattiva Swagger UI è disponibile all'indirizzo \url{http://localhost:8080/swagger-ui.html} e la specifica generata a \texttt{/v3/api-docs}; nel profilo demo pubblico entrambe sono disabilitate e la specifica di consegna resta \texttt{oas3.yaml}. Gli esempi in questa sezione sono tratti dal dataset demo sintetico dichiarato (\texttt{DemoDataLoader}: edifici \texttt{BLD-001}--\texttt{BLD-100}, interventi \texttt{OPT-001} in poi) o etichettati come illustrativi; nessun esempio è presentato come dato reale del Comune.
 
 \subsubsection{Convenzioni sui Metodi HTTP e Risorse}
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item \textbf{URI Semantici:} Le risorse sono identificate da sostantivi al plurale (es. \texttt{/api/buildings}, \texttt{/api/interventions}), con nidificazione logica per operazioni subordinate (es. \texttt{/api/scenarios/\{id\}/optimize}).
     \item \textbf{Metodo \texttt{GET}:} Utilizzato esclusivamente per operazioni di lettura prive di effetti collaterali (idempotenti e sicure). Dove previsto, supporta parametri di query per filtri specifici (es. \texttt{buildingId} per gli interventi).
     \item \textbf{Metodo \texttt{POST}:} Utilizzato per l'innesco di computazioni complesse (ottimizzazioni, sweep di sensibilità, elaborazione prompt AI), per l'ingestione di flussi di dati (validazione e commit CSV) e per la creazione di edifici e interventi.
-    \item \textbf{Metodi \texttt{PUT} e \texttt{DELETE}:} Aggiornamento ed eliminazione di un edificio; insieme alle altre scritture del catalogo richiedono il token amministratore (sotto).
+    \item \textbf{Metodi \texttt{PUT} e \texttt{DELETE}:} Aggiornamento ed eliminazione di un edificio, rimozione di configurazioni AI e di dataset di import; insieme alle altre scritture richiedono il token amministratore (sotto).
 \end{itemize}
 
 \subsubsection{Codici di Stato HTTP Utilizzati}
@@ -20,6 +20,8 @@ Il sistema adotta i seguenti codici di stato del protocollo HTTP:
     \item \textbf{\texttt{400 Bad Request}:} Errore di validazione della richiesta o parametri non validi.
     \item \textbf{\texttt{401 Unauthorized}:} Token amministratore mancante o errato su un'operazione protetta.
     \item \textbf{\texttt{403 Forbidden}:} Scrittura disabilitata perché \texttt{TEPO\_ADMIN\_TOKEN} non è configurato sul server.
+    \item \textbf{\texttt{409 Conflict}:} Conflitto sull'import (ad esempio chiave AI identica a una già salvata o dataset in conflitto con lo stato corrente).
+    \item \textbf{\texttt{429 Too Many Requests}:} Limite di frequenza dell'Assistente AI superato (20 richieste al minuto per indirizzo IP).
     \item \textbf{\texttt{404 Not Found}:} Identificativo di edificio inesistente (dettaglio, aggiornamento, eliminazione). Per run o interventi mancanti il codice attuale solleva un'eccezione non mappata e risponde \texttt{500}: limite noto, dichiarato tra i debiti aperti.
     \item \textbf{\texttt{500 Internal Server Error}:} Anomalia imprevista o eccezione non gestita; il corpo riporta il messaggio dell'eccezione (e, nel fallback \texttt{RuntimeException}, anche il nome della classe).
     \item \textbf{\texttt{503 Service Unavailable}:} Configurazione server incompleta per il salvataggio cifrato della chiave AI (master key assente).
@@ -39,7 +41,7 @@ Il componente \texttt{GlobalExceptionHandler} intercetta le eccezioni applicativ
   "timestamp": "2026-12-18T20:30:00.123Z"
 }
 \end{lstlisting}
-Le scritture che modificano il catalogo e le impostazioni AI sono protette da \texttt{AdminTokenFilter} tramite intestazione \texttt{X-Admin-Token} (variabile \texttt{TEPO\_ADMIN\_TOKEN} sul server): creazione, aggiornamento ed eliminazione di edifici, creazione di interventi, validazione e commit dell'import CSV, salvataggio e verifica delle impostazioni AI. Senza token configurato queste operazioni sono disabilitate (\texttt{403}); con token mancante o errato rispondono \texttt{401}. Letture, ottimizzazione, analisi di sensibilità, proposta AI e stato AI restano pubblici perché non modificano il catalogo. Non esiste un login utente: l'identità operatore è il solo token amministratore di backoffice, e l'introduzione di account resta un debito aperto dichiarato. L'importazione CSV gestisce inoltre alcuni errori con risposte \texttt{400} dedicate (anteprima con errori per riga).
+Le operazioni protette da \texttt{AdminTokenFilter} tramite intestazione \texttt{X-Admin-Token} (variabile \texttt{TEPO\_ADMIN\_TOKEN} sul server) sono: creazione, aggiornamento ed eliminazione di edifici, creazione di interventi, validazione e commit dell'import CSV, elenco, attivazione ed eliminazione dei dataset di import salvati (anche la lettura dell'elenco dataset richiede il token), salvataggio, verifica, attivazione ed eliminazione delle configurazioni AI. Senza token configurato queste operazioni sono disabilitate (\texttt{403}); con token mancante o errato rispondono \texttt{401}. Le altre letture, ottimizzazione, analisi di sensibilità, proposta, chat e spiegazione AI e stato AI restano pubblici perché non modificano il catalogo (con limite di frequenza AI di 20 richieste al minuto per IP, \texttt{429} oltre soglia). Non esiste un login utente (debito \#23): per decisione del team niente login prima dell'esame, l'identità operatore è il solo token amministratore di backoffice e in produzione l'identità sarà fornita dal Comune come service provider. L'importazione CSV gestisce inoltre alcuni errori con risposte \texttt{400} dedicate (anteprima con errori per riga).
 
 \subsection{Elenco Dettagliato degli Endpoint API}
 
@@ -209,7 +211,7 @@ Oltre agli elenchi, il catalogo espone il dettaglio per identificativo e le tipo
 \end{itemize}
 Le scritture del catalogo completano l'elenco: \texttt{POST /api/buildings} (creazione, corpo \texttt{Building}), \texttt{PUT /api/buildings/\{id\}} (aggiornamento; \texttt{404} se assente), \texttt{DELETE /api/buildings/\{id\}} (eliminazione, \texttt{204}; \texttt{404} se assente) e \texttt{POST /api/interventions} (creazione, corpo \texttt{InterventionOption}). Tutte richiedono il token amministratore e incrementano la revisione del catalogo (\texttt{CatalogRevisionService}), così gli snapshot dei run restano riferiti alla revisione su cui sono stati calcolati.
 
-La Tabella~\ref{tab:endpoint_api} elenca tutte le 22 operazioni; l'elenco autoritativo, con schemi ed esempi, è \texttt{oas3.yaml} versionato, verificato contro il runtime dal test di contratto in CI.
+La Tabella~\ref{tab:endpoint_api} elenca tutte le 29 operazioni su 25 percorsi; l'elenco autoritativo, con schemi ed esempi, è \texttt{oas3.yaml} versionato, verificato contro il runtime dal test di contratto in CI.
 
 \begin{table}[H]
 \centering
@@ -240,7 +242,10 @@ POST & \texttt{/api/admin/ai-config/test} & Verifica connessione provider & Toke
 POST & \texttt{/api/admin/ai-config/\{id\}/activate} & Attivazione configurazione AI salvata & Token admin \\
 DELETE & \texttt{/api/admin/ai-config/\{id\}} & Rimozione singola configurazione AI & Token admin \\
 POST & \texttt{/api/imports/buildings/validate} & Validazione CSV senza scrittura & Token admin \\
-POST & \texttt{/api/imports/buildings/commit} & Importazione CSV edifici & Token admin \\
+POST & \texttt{/api/imports/buildings/commit} & Importazione CSV edifici (dataset salvato) & Token admin \\
+GET & \texttt{/api/imports/datasets} & Elenco dataset di import salvati & Token admin \\
+POST & \texttt{/api/imports/datasets/\{id\}/activate} & Attivazione dataset salvato & Token admin \\
+DELETE & \texttt{/api/imports/datasets/\{id\}} & Rimozione dataset salvato & Token admin \\
 GET & \texttt{/api/runs} & Elenco run (audit) & Pubblico \\
 GET & \texttt{/api/runs/\{id\}} & Dettaglio run con snapshot & Pubblico \\
 GET & \texttt{/api/runs/scenario/\{scenarioId\}} & Run di uno scenario & Pubblico \\
@@ -282,10 +287,13 @@ GET & \texttt{/api/runs/scenario/\{scenarioId\}} & Run di uno scenario & Pubblic
 \paragraph{2. Esecuzione dell'Importazione (\texttt{Commit})}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.1em]
     \item \textbf{Metodo e URI:} \texttt{POST /api/imports/buildings/commit}
-    \item \textbf{Corpo della Richiesta (\texttt{CsvPayload}):} \texttt{\{"content": "..."\}}
-    \item \textbf{Descrizione:} Rielabora il CSV e salva le righe valide; le righe invalide o con ID già esistente vengono scartate e i record esistenti non vengono aggiornati. L'operazione avviene riga per riga e non è racchiusa in una singola transazione ACID.
-    \item \textbf{Risposta HTTP 200:} Riepilogo di \texttt{inserted}, \texttt{skipped} e, se presenti, \texttt{skippedDetails}.
+    \item \textbf{Corpo della Richiesta (\texttt{CsvPayload}):} contenuto CSV più nome del dataset, provenienza dichiarata e autorizzazione all'uso dei dati.
+    \item \textbf{Descrizione:} Rielabora il CSV e salva le righe valide come dataset transazionale salvato (\texttt{ImportDatasetService}); le righe invalide o con ID già esistente vengono scartate con scarti riportati nel dettaglio e le righe esistenti non vengono aggiornate. In caso di conflitto sull'import la risposta è \texttt{409}.
+    \item \textbf{Risposta HTTP 200:} Riepilogo di \texttt{inserted}, \texttt{skipped} e, se presenti, \texttt{skippedDetails}, con \texttt{datasetId} del dataset salvato e \texttt{activeDatasetId} del dataset attivo.
 \end{itemize}
+
+\paragraph{3. Dataset di import salvati}
+I commit CSV creano dataset salvati gestibili da interfaccia e API, sempre con token amministratore (anche in lettura): \texttt{GET /api/imports/datasets} elenca i dataset con nome, provenienza e autorizzazione dichiarati e indica quello attivo; \texttt{POST /api/imports/datasets/\{id\}/activate} attiva un dataset salvato rendendolo il catalogo corrente; \texttt{DELETE /api/imports/datasets/\{id\}} rimuove un dataset salvato. L'import resta limitato ai soli edifici.
 
 % -------------------------------------------------------------
 % ASSISTENTE AI
@@ -332,7 +340,7 @@ GET & \texttt{/api/runs/scenario/\{scenarioId\}} & Run di uno scenario & Pubblic
 \end{itemize}
 
 \paragraph{3. Chat assistente con instradamento per intento}
-La sezione dedicata \emph{Assistente AI} (rotta \texttt{/assistente-ai}, voce di navigazione propria separata dalle Impostazioni AI di amministrazione; da Scenario resta un collegamento contestuale) espone una chat unica su \texttt{POST /api/ai/chat}. L'instradamento per intento è deterministico e testato: saluti e domande generali su TEPO ricevono una risposta conversazionale senza scheda proposta; le richieste di scenario producono la proposta di parametri con revisione umana; le domande su un risultato vengono spiegate citando solo lo snapshot del run selezionato. I numeri nelle risposte generali vengono solo dal catalogo corrente e un provider che ne inventa altri fa scattare il ripiego locale dichiarato. I rifiuti trabocchetto (dati reali del Comune, risparmio garantito, chiavi/token/prompt) valgono prima di qualsiasi chiamata al provider. Durante l'elaborazione l'interfaccia mostra le fasi testuali in stile terminale (lettura, instradamento, elaborazione, verifica), con \texttt{prefers-reduced-motion} rispettato; la sezione è esclusa dalla stampa.
+La sezione dedicata \emph{Assistente AI} (rotta \texttt{/assistente-ai}, voce di navigazione propria separata dalle Impostazioni AI di amministrazione; da Scenario resta un collegamento contestuale) espone una chat unica su \texttt{POST /api/ai/chat}. L'instradamento per intento è deterministico e testato: saluti e domande generali su TEPO ricevono una risposta conversazionale senza scheda proposta; le richieste di scenario producono la proposta di parametri con revisione umana; le domande su un risultato vengono spiegate citando solo lo snapshot del run selezionato. I numeri nelle risposte generali vengono solo dal catalogo corrente e un provider che ne inventa altri fa scattare il ripiego locale dichiarato. I rifiuti trabocchetto (dati reali del Comune, risparmio garantito, chiavi/token/prompt) valgono prima di qualsiasi chiamata al provider. Le chiamate AI sono limitate a 20 richieste al minuto per indirizzo IP (oltre soglia: \texttt{429}). Durante l'elaborazione l'interfaccia mostra le fasi testuali in stile terminale (lettura, instradamento, elaborazione, verifica), con \texttt{prefers-reduced-motion} rispettato; la sezione è esclusa dalla stampa.
 
 \paragraph{4. Impostazioni AI da interfaccia e modello di sicurezza}
 La pagina \emph{Impostazioni AI} (sezione Amministrazione) permette a un amministratore di salvare \textbf{più configurazioni} di provider LLM OpenAI-compatibile da preset (OpenRouter, OpenAI, Anthropic, Google Gemini, Mistral, Groq, DeepSeek, Ollama locale) o endpoint personalizzato, \textbf{anche più chiavi diverse dello stesso provider} (ad esempio due chiavi OpenRouter per account o quote diverse): le configurazioni sono distinguibili per etichetta libera, modello e ultime 4 cifre della chiave, una sola è attiva alla volta e attivazione, modifica e rimozione agiscono sulla singola configurazione. Aggiungere una chiave non sovrascrive mai quelle salvate; l'unico rifiuto è la \textbf{chiave identica} a una già presente, segnalata con un messaggio che nomina la configurazione esistente senza duplicarla né sovrascriverla. Senza configurazione attiva l'assistente resta rule-based e le proposte richiedono sempre approvazione umana.
