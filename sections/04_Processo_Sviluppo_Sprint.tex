@@ -60,8 +60,8 @@ La Figura~\ref{fig:roadmap_sprint} riassume la traiettoria temporale e i deliver
             \textbf{Focus:} Assistente AI e Rilascio in Esercizio\\
             $\bullet$ US-11: Assistente AI Human-in-the-Loop\\
             $\bullet$ US-12: Fallback Rule-Based Locale\\
-            $\bullet$ US-13: Accessibilità WCAG AA (Relazione / Sala)\\
-            $\bullet$ US-15: Esportazione Relazione e Stampa\\[3pt]
+            $\bullet$ US-13: Accessibilità WCAG AA (Chiaro / Scuro)\\
+            $\bullet$ US-15: Esportazione e Stampa A4\\[3pt]
             \textbf{Incremento:} AI Ibrida, Container Docker, Deploy Render\\
             \textbf{Complessità:} 16 Story Points
         };
@@ -86,7 +86,7 @@ La Figura~\ref{fig:roadmap_sprint} riassume la traiettoria temporale e i deliver
 L'obiettivo primario dello Sprint 1 è stato l'allestimento dell'infrastruttura fondamentale del progetto, stabilendo il modello dei dati relazionale, popolando il dataset dimostrativo sintetico e sviluppando la shell applicativa con le funzionalità di navigazione, esplorazione tabellare e cartografica.
 Le User Story completate sono:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
-    \item \textbf{US-01 (Catalogo degli Edifici):} Visualizzazione tabellare interattiva dei 100 edifici comunali, con metriche di superficie, consumi annui kWh, spesa energetica in \euro{} e indicazione esplicita della provenienza sintetica (`SYNTHETIC`).
+    \item \textbf{US-01 (Catalogo degli Edifici):} Visualizzazione tabellare interattiva dei 100 edifici demo sintetici, con metriche di superficie, consumi annui kWh, spesa energetica in \euro{} e indicazione esplicita della provenienza sintetica (`SYNTHETIC`).
     \item \textbf{US-02 (Catalogo Interventi e Tipologie):} Esplorazione delle 300 opzioni di intervento suddivise per le 6 tipologie (Caldaie, Pompe di Calore, Isolamento, Serramenti, Fotovoltaico, Illuminazione LED), con relativi costi e benefici nominali.
     \item \textbf{US-08 (Cartografia Georeferenziata Leaflet):} Mappa interattiva del territorio di Trento, posizionamento degli edifici tramite coordinate geografiche (latitudine/longitudine) e popup informativo con riepilogo prestazionale.
     \item \textbf{US-09 (Dashboard di Controllo e Navigazione):} Shell unificata con navigazione laterale (`SideNav`), riepilogo sintetico del patrimonio edilizio e badge permanente per la dichiarazione di conformità demo.
@@ -221,7 +221,7 @@ La struttura delle classi del modello di dominio introdotta nello Sprint 1 è de
 
 \subsubsection{Retrospettiva dello Sprint 1}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Cosa ha funzionato:} La configurazione di Flyway e Spring Data JPA ha consentito un bootstrap immediato e riproducibile della persistenza. L'integrazione di Leaflet su coordinate reali del Comune di Trento ha reso immediatamente tangibile il valore della visualizzazione cartografica.
+    \item \textbf{Cosa ha funzionato:} La configurazione di Flyway e Spring Data JPA ha consentito un bootstrap immediato e riproducibile della persistenza. L'integrazione della mappa su coordinate sintetiche su Trento ha reso immediatamente tangibile il valore della visualizzazione cartografica.
     \item \textbf{Criticità riscontrate:} I tile cartografici standard di fornitori terzi applicavano watermark invasivi e presentavano problemi di resa in modalità scura; la criticità è stata superata adottando i tile OpenStreetMap filtrati mediante token CSS nativi.
     \item \textbf{Azioni di miglioramento per lo sprint successivo:} Formalizzare la gestione dei valori economici in centesimi di euro (\texttt{long}) per prevenire imprecisioni di arrotondamento a virgola mobile durante l'ottimizzazione matematica.
 \end{itemize}
@@ -394,7 +394,7 @@ Lo Sprint 2 è stato convalidato da una vasta suite di test algoritmici mirati:
 
 \subsubsection{Retrospettiva dello Sprint 2}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Cosa ha funzionato:} Le prestazioni di Google OR-Tools sono state adeguate al caso d'uso: problemi a 300 variabili binarie con vincoli logici multipli vengono risolti all'ottimo globale; i tempi di risoluzione sono registrati nei log applicativi, ma il repository non include un benchmark automatico.
+    \item \textbf{Cosa ha funzionato:} Le prestazioni di Google OR-Tools sono state adeguate al caso d'uso: problemi a 300 variabili binarie con vincoli logici multipli chiudono con stato \texttt{OPTIMAL} entro i timeout configurati nelle istanze collaudate (l'ottimalità è provata solo in quel caso); i tempi di risoluzione sono registrati nei log applicativi, ma il repository non include un benchmark automatico.
     \item \textbf{Criticità riscontrate:} La procedura di spareggio lessicografico necessitava della ricostruzione atomica del modello CP-SAT ad ogni fissaggio di variabile binaria per evitare lo stallo dei vincoli interni di OR-Tools.
     \item \textbf{Azioni di miglioramento per lo sprint successivo:} Fornire un supporto strutturato al confronto visuale affiancato di scenari per consentire ai decisori di valutare l'impatto di variazioni di budget.
 \end{itemize}
@@ -414,8 +414,8 @@ Lo Sprint 3 ha introdotto gli strumenti decisionali di livello avanzato per l'es
 
 \subsubsection{Piano di Implementazione Tecnico}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
-    \item \textbf{Backend:} Implementazione del servizio \texttt{SensitivityService} per l'orchestrazione dello sweep lineare sul budget con invocazione sequenziale del solver e generazione delle matrici di frequenza di inclusione. Sviluppo del modulo \texttt{ImportController} con parser CSV basato su Apache Commons CSV (delimitatore virgola, supporto agli apici e alle righe vuote) e validazione per riga; il commit salva le sole righe valide e restituisce il dettaglio degli scarti. L'import riguarda esclusivamente gli edifici e non applica una transazione atomica né vincoli referenziali tra entità.
-    \item \textbf{Frontend:} Sviluppo dello store client di sessione \texttt{scenarioStore.ts} in LocalStorage; creazione delle viste operative \texttt{ComparePage.tsx} (tabelle comparative con delta cromatici), \texttt{SensitivityPage.tsx} (grafici SVG nativi per curve di efficienza e heatmap di stabilità) e \texttt{ImportPage.tsx} (wizard con anteprima errori riga per riga e statistiche di caricamento).
+    \item \textbf{Backend:} Implementazione del servizio \texttt{SensitivityService} per l'orchestrazione dello sweep lineare sul budget con invocazione sequenziale del solver e generazione delle matrici di frequenza di inclusione. Sviluppo del modulo \texttt{ImportController} con parser CSV basato su Apache Commons CSV (delimitatore virgola, supporto agli apici e alle righe vuote) e validazione per riga; il commit salva le righe valide come dataset transazionale e restituisce il dettaglio degli scarti, senza aggiornare le righe esistenti. L'import riguarda esclusivamente gli edifici e non applica vincoli referenziali tra entità.
+    \item \textbf{Frontend:} Sviluppo dello store client di sessione \texttt{scenarioStore.ts} in \texttt{sessionStorage}; creazione delle viste operative \texttt{ComparePage.tsx} (tabelle comparative con delta cromatici), \texttt{SensitivityPage.tsx} (grafici SVG nativi per curve di efficienza e heatmap di stabilità) e \texttt{ImportPage.tsx} (wizard con anteprima errori riga per riga e statistiche di caricamento).
 \end{itemize}
 
 \subsubsection{Evoluzione Architetturale dello Sprint 3}
@@ -458,7 +458,7 @@ La Figura~\ref{fig:cmp_sprint3} illustra l'inclusione dei sottosistemi di sensib
 \subsubsection{Test Effettuati ed Evidenze di Collaudo}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
     \item \textbf{Test Sweep di Sensibilità (\texttt{SensitivityServiceTest}):} Verifica della correttezza della griglia di campionamento (punti equidistanti tra budget minimo e massimo), della monotonicità del budget, del determinismo e della corretta ripartizione degli interventi in categorie di stabilità disgiunte e coprenti.
-    \item \textbf{Test Importazione CSV (\texttt{ImportControllerTest}):} Collaudo della validazione per riga: rigetto di file con colonne mancanti, righe con superficie non numerica o non positiva, identificativi duplicati; verifica del commit parziale, che salva solo le righe valide e riporta gli scarti con il relativo dettaglio.
+    \item \textbf{Test Importazione CSV (\texttt{ImportControllerTest}):} Collaudo della validazione per riga: rigetto di file con colonne mancanti, righe con superficie non numerica o non positiva, identificativi duplicati; verifica del commit, che salva le righe valide nel dataset e riporta gli scarti con il relativo dettaglio.
     \item \textbf{Test Frontend Vitest:} Verifica dell'interazione nelle pagine \texttt{ComparePage.test.tsx}, \texttt{SensitivityPage.test.tsx} e \texttt{ImportPage.test.tsx}.
 \end{itemize}
 
@@ -479,14 +479,14 @@ L'ultimo sprint ha integrato il modulo di intelligenza artificiale opzionale sec
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item \textbf{US-11 (Assistente AI Human-in-the-Loop):} Modulo di interpretazione delle richieste in linguaggio naturale dell'operatore tecnico (es. ``Massimizza il risparmio per le scuole con un budget di 500.000 euro'') per proporre parametri di scenario strutturati senza alcuna scrittura diretta sui dati.
     \item \textbf{US-12 (Fallback Rule-Based Locale Deterministico):} Meccanismo di failover trasparente che, in assenza di connessione o in mancanza di chiavi API per il provider LLM esterno, elabora la richiesta mediante un motore a regole euristico locale, segnalando lo stato all'utente.
-    \item \textbf{US-13 (Accessibilità e Doppio Registro Visivo):} Supporto a due temi operativi (\emph{Relazione} per lettura/proiezione diurna e \emph{Sala Operativa} per sessioni analitiche prolungate), skip-link, focus visibile da tastiera, rispetto di \texttt{prefers-reduced-motion} e regioni \texttt{aria-live} per gli aggiornamenti dinamici; l'adesione formale a WCAG 2.1 AA non è certificata nel repository.
-    \item \textbf{US-15 (Esportazione e Stampa della Relazione Tecnica):} Foglio di stile CSS per la stampa che consente di generare un report documentale pulito e stampabile degli esiti decisionali.
+    \item \textbf{US-13 (Accessibilità e Temi Chiaro/Scuro):} Supporto ai due temi \emph{Chiaro} e \emph{Scuro}, skip-link, focus visibile da tastiera, rispetto di \texttt{prefers-reduced-motion} e regioni \texttt{aria-live} per gli aggiornamenti dinamici; l'adesione formale a WCAG 2.1 AA non è certificata nel repository e il contrasto non è misurato strumentalmente.
+    \item \textbf{US-15 (Esportazione e Stampa A4):} Foglio di stile CSS per la stampa A4 che consente di generare un report documentale pulito e stampabile degli esiti decisionali.
 \end{itemize}
 
 \subsubsection{Piano di Implementazione Tecnico}
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
     \item \textbf{Backend:} Implementazione dell'interfaccia \texttt{AiAssistant} e delle due classi concrete \texttt{LlmAiAssistant} (integrazione modello linguistico esterno con formattazione JSON controllata) e \texttt{RuleBasedAiAssistant} (motore deterministico basato su espressioni regolari e corrispondenza tassonomica). Implementazione di \texttt{AiController} per esporre lo stato operativo (\texttt{/api/ai/status}) e la generazione delle proposte (\texttt{/api/ai/propose}). Sviluppo del componente \texttt{DatabaseUrlEnvironmentPostProcessor} per la risoluzione trasparente delle variabili di connessione del cloud provider Render.
-    \item \textbf{Frontend:} Realizzazione del pannello estensibile \texttt{AiAssistantPanel.tsx} nello Scenario Builder; introduzione della tavolozza comandi rapida \texttt{CommandPalette.tsx} (\texttt{Ctrl+K}); ottimizzazione del bundle statico per Nginx e stili di stampa (@media print).
+    \item \textbf{Frontend:} Realizzazione della sezione dedicata \texttt{AiAssistantPage.tsx} (Assistente AI conversazionale) e della pagina \texttt{AiSettingsPage.tsx} (Impostazioni AI, più chiavi per provider); introduzione della tavolozza comandi rapida \texttt{CommandPalette.tsx} (\texttt{Ctrl+K}); ottimizzazione del bundle statico per Nginx e stili di stampa (@media print).
     \item \textbf{Deployment \& Cloud:} Configurazione del blueprint Infrastructure-as-Code \texttt{render.yaml}, validazione dei container multi-stage Docker e ambiente pubblico configurato su \url{https://tepo.onrender.com}.
 \end{itemize}
 
@@ -515,7 +515,7 @@ La Figura~\ref{fig:cmp_sprint4} illustra l'architettura integrata completata del
         arrow/.style={-Latex, thick, draw=black!80}
     ]
         % Frontend & Reverse Proxy
-        \node[comp, text width=4.8cm] (ui_s4) at (-3.4, 0) {React 18 SPA\\(AiAssistantPanel + Shell)};
+        \node[comp, text width=4.8cm] (ui_s4) at (-3.4, 0) {React 18 SPA\\(AiAssistantPage + Shell)};
         \node[comp, text width=4.8cm] (nginx_s4) at (3.4, 0) {Nginx Reverse Proxy\\(Docker Web Service)};
 
         % Backend
@@ -531,7 +531,7 @@ La Figura~\ref{fig:cmp_sprint4} illustra l'architettura integrata completata del
         };
         \node[cloudcomp, text width=5.6cm] (cloud_s4) at (3.5, -3.8) {
             Render PaaS Cloud Environment\\
-            \tiny Managed PostgreSQL 16 + Auto-Deploy Webhook
+            \tiny Managed PostgreSQL 16 + deploy manuale (hook non configurato)
         };
 
         % Connectors - Clean orthogonal routing
@@ -557,5 +557,5 @@ La Figura~\ref{fig:cmp_sprint4} illustra l'architettura integrata completata del
 \begin{itemize}[leftmargin=1.4em, itemsep=0.2em]
     \item \textbf{Cosa ha funzionato:} La separazione netta tra LLM esterno e fallback a regole ha eliminato ogni punto singolo di fallimento, consentendo al sistema di operare fluidamente anche in totale assenza di connettività internet.
     \item \textbf{Criticità riscontrate:} La modalità free-tier di Render può porre il servizio in stato di sospensione dopo un periodo di inattività, provocando un avvio a freddo alla prima richiesta; il comportamento va verificato sull'istanza effettiva e non è quantificato nel repository.
-    \item \textbf{Sintesi del rilascio finale:} Il team ha completato il 100\% delle User Story pianificate (87 Story Points totali) e ha predisposto una suite di test automatici backend e frontend eseguita in CI su \texttt{main} (conteggi non dichiarati senza misura registrata); non è disponibile un report di copertura; la conformità alle specifiche resta verificabile solo per le parti coperte da test e revisione.
+    \item \textbf{Sintesi del rilascio finale:} Il team ha completato le User Story pianificate (87 Story Points totali) e ha predisposto una suite di test automatici backend e frontend eseguita in CI su \texttt{main}. Verifica del 2 gennaio 2027: frontend 136 test superati in esecuzione locale; backend 208 metodi \texttt{@Test} più 1 test parametrizzato da 19 casi; CI di \texttt{main} verde. Non è disponibile un report di copertura; la conformità alle specifiche resta verificabile solo per le parti coperte da test e revisione.
 \end{itemize}

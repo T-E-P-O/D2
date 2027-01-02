@@ -8,20 +8,20 @@ Il client web di TEPO è sviluppato come Single Page Application (SPA) reattiva 
 Il codice sorgente dell'interfaccia utente è strutturato nelle seguenti directory logiche:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
     \item \textbf{\texttt{src/components/shell/}:} Include l'impalcatura strutturale dell'applicazione (\texttt{AppShell}), la barra laterale di navigazione (\texttt{SideNav}), la striscia di stato permanente con dichiarazione del dataset demo (\texttt{StatusBand}), il selettore del tema (\texttt{ThemeToggle}) e la tavolozza dei comandi (\texttt{CommandPalette}).
-    \item \textbf{\texttt{src/components/ui/}:} Fornisce le primitive di interfaccia riutilizzabili (\texttt{primitives.tsx}, \texttt{Modal.tsx}, \texttt{Toast.tsx}, \texttt{Icon.tsx}, \texttt{SortableTh.tsx}), concepite senza librerie CSS esterne pesanti per massimizzare la velocità di rendering.
+    \item \textbf{\texttt{src/components/ui/}:} Fornisce le primitive di interfaccia riutilizzabili (\texttt{primitives.tsx}, \texttt{Toast.tsx}, \texttt{Icon.tsx}, \texttt{SortableTh.tsx}), concepite senza librerie CSS esterne pesanti per massimizzare la velocità di rendering.
     \item \textbf{\texttt{src/components/charts/}:} Implementa componenti grafici vettoriali SVG nativi e accessibili (curve di efficienza cumulativa, diagrammi a barre e matrici di calore), dotati di descrizioni testuali alternative per screen reader.
-    \item \textbf{\texttt{src/services/scenarioStore.ts}:} Incapsula la gestione dello stato client, sincronizzando in memoria locale (\texttt{LocalStorage}) le selezioni correnti, lo storico dei risultati e gli slot di confronto \emph{Slot A} e \emph{Slot B}.
+    \item \textbf{\texttt{src/services/scenarioStore.ts}:} Incapsula la gestione dello stato client, sincronizzando in \texttt{sessionStorage} le selezioni correnti, lo storico dei risultati e gli slot di confronto \emph{Slot A} e \emph{Slot B}.
     \item \textbf{\texttt{src/hooks/}:} Custom hook specializzati per la gestione asincrona delle chiamate REST (\texttt{useAsyncData}), il ciclo di vita della sessione (\texttt{useSession}) e la commutazione dinamica del tema visivo (\texttt{useTheme}).
 \end{itemize}
 
 \subsection{Design System Civico ``Strumento Civico'' e Accessibilità}
 L'identità visiva di TEPO, denominata ``Strumento Civico'', risponde alle specifiche esigenze operative di un ufficio tecnico comunale: chiarezza tipografica, alta densità di informazioni pertinenti, assenza di elementi decorativi superflui e piena neutralità algoritmica.
 
-\subsubsection{Doppio Registro Visivo: Relazione e Sala Operativa}
-Per adattarsi ai molteplici contesti d'uso della Pubblica Amministrazione, TEPO supporta due registri cromatici nativi commutabili istantaneamente:
+\subsubsection{Temi Chiaro e Scuro}
+Per adattarsi ai molteplici contesti d'uso della Pubblica Amministrazione, TEPO supporta due temi nativi commutabili istantaneamente:
 \begin{itemize}[leftmargin=1.5em, itemsep=0.2em]
-    \item \textbf{Tema Relazione (Chiaro):} Ottimizzato per la lettura diurna su monitor d'ufficio, la proiezione durante riunioni istituzionali o consigli comunali e la stampa cartacea di relazioni tecniche allegate a delibere di spesa.
-    \item \textbf{Tema Sala Operativa (Scuro ad Alto Contrasto):} Progettato per sessioni analitiche continuative e prolungate, riducendo l'affaticamento visivo dell'operatore tecnico attraverso sfondi antracite desaturati e bordi ad alta definizione.
+    \item \textbf{Tema Chiaro:} Ottimizzato per la lettura diurna su monitor d'ufficio, la proiezione durante riunioni istituzionali o consigli comunali e la stampa A4 di relazioni tecniche allegate a delibere di spesa.
+    \item \textbf{Tema Scuro:} Progettato per sessioni analitiche continuative e prolungate, riducendo l'affaticamento visivo dell'operatore tecnico attraverso sfondi antracite desaturati e bordi ad alta definizione.
 \end{itemize}
 
 \subsubsection{Accessibilità orientata a WCAG 2.1 Livello AA}
@@ -32,44 +32,44 @@ L'interfaccia è progettata con obiettivo WCAG 2.1 AA. La conformità formale \t
     \item \textbf{Compatibilità Screen Reader:} I pulsanti e i controlli interattivi sono corredati da etichette semantiche esplicite (\texttt{aria-label}, \texttt{aria-expanded}, \texttt{role="status"}), permettendo ai lettori di schermo di comunicare fedelmente lo stato delle elaborazioni e dei filtri attivi.
     \item \textbf{Responsive Design:} Il layout adotta un'impostazione fluida con Flexbox e CSS Grid e fogli di stile dedicati alle risoluzioni ridotte; la verifica sistematica a zoom 200\% e su schermi piccoli fa parte dell'audit ancora da eseguire.
 \end{enumerate}
-Il \textbf{protocollo di audit} per dichiarare la conformità è: strumento automatico nominato (ad esempio axe-core) eseguito sulle dieci viste in navigazione in entrambi i temi, verifica manuale di percorso da tastiera e focus visibile, misurazione dei contrasti delle coppie testo/sfondo effettivamente usate, controllo a zoom 200\%, esiti e data registrati nel repository. Finché l'audit non è eseguito e registrato, la dicitura corretta è \emph{progettata con obiettivo WCAG 2.1 AA}, non \emph{conforme}; l'audit resta un debito aperto (Sezione~\ref{sec:tracciabilita_conclusioni}).
+Il \textbf{protocollo di audit} per dichiarare la conformità è: strumento automatico nominato (ad esempio axe-core) eseguito sulle undici viste in navigazione in entrambi i temi (Chiaro e Scuro), verifica manuale di percorso da tastiera e focus visibile, misurazione dei contrasti delle coppie testo/sfondo effettivamente usate, controllo a zoom 200\%, esiti e data registrati nel repository. Finché l'audit non è eseguito e registrato, la dicitura corretta è \emph{progettata con obiettivo WCAG 2.1 AA}, non \emph{conforme}; l'audit resta un debito aperto (Sezione~\ref{sec:tracciabilita_conclusioni}).
 
 \subsubsection{Tavolozza dei Comandi Rapidi (\texttt{CommandPalette})}
 Per massimizzare la produttività degli utenti esperti, la shell integra una tavolozza comandi attivabile globalmente tramite la combinazione di tasti \texttt{Ctrl+K} (oppure \texttt{Cmd+K} su macOS). Essa consente di ricercare istantaneamente qualsiasi edificio per nome o indirizzo, navigare verso le viste decisionali, commutare il tema visivo ed eseguire l'ottimizzazione senza distogliere le mani dalla tastiera.
 
 \subsection{Analisi Dettagliata delle Viste Operative dell'Applicazione}
-Il percorso decisionale di TEPO si articola in undici viste in navigazione (Dashboard, Scenario, Risultato, Confronto, Sensibilità, Edifici, Interventi, Mappa, Import, Assistente AI, Impostazioni AI), analizzate di seguito con riferimento agli screenshot reali estratti dal sistema in esecuzione; per la vista Impostazioni AI non è incluso uno screenshot e il comportamento è descritto nella Sezione~\ref{sec:specifiche_web_api}.
+Il percorso decisionale di TEPO si articola in undici viste in navigazione (Dashboard, Scenario, Risultato, Confronto, Sensibilità, Edifici, Interventi, Mappa, Import, Assistente AI, Impostazioni AI), analizzate di seguito con riferimento alle schermate reali del frontend finale del 2 gennaio 2027, su dati sintetici dichiarati.
 
 \subsubsection{1. Dashboard di Controllo}
-Costituisce la pagina iniziale del sistema. Espone un cruscotto sintetico con quattro indicatori chiave (KPI) sul patrimonio analizzato: numero totale di edifici (100), interventi disponibili (300), potenziale di risparmio energetico complessivo e scorciatoie per l'avvio immediato di una nuova ottimizzazione.
-La Figura~\ref{fig:screens_dashboard} pone a confronto la resa visiva della Dashboard nel tema chiaro \emph{Relazione} e nel tema scuro \emph{Sala Operativa}.
+Costituisce la pagina iniziale del sistema: mostra l'ultimo risultato di ottimizzazione, il registro delle esecuzioni (run), la sintesi del catalogo (100 edifici demo sintetici, 300 interventi) e il percorso decisionale guidato verso Scenario, Risultato e Confronto.
+La Figura~\ref{fig:screens_dashboard} pone a confronto la resa visiva della Dashboard nel tema \emph{Chiaro} e nel tema \emph{Scuro}.
 
 \begin{figure}[H]
     \centering
     \begin{subfigure}[t]{0.48\linewidth}
         \centering
-        \includegraphics[width=\linewidth]{img/dashboard-relazione.png}
-        \caption{Dashboard nel registro visivo ``Relazione'' (chiaro).}
+        \includegraphics[width=\linewidth]{img/dashboard-chiaro.png}
+        \caption{Dashboard nel tema Chiaro.}
         \label{fig:dash_rel}
     \end{subfigure}
     \hfill
     \begin{subfigure}[t]{0.48\linewidth}
         \centering
-        \includegraphics[width=\linewidth]{img/dashboard-sala-operativa.png}
-        \caption{Dashboard nel registro ``Sala Operativa'' (scuro).}
+        \includegraphics[width=\linewidth]{img/dashboard-scuro.png}
+        \caption{Dashboard nel tema Scuro.}
         \label{fig:dash_op}
     \end{subfigure}
-    \caption{Dashboard di controllo di TEPO nei due temi operativi.}
+    \caption{Dashboard di TEPO nei temi Chiaro e Scuro (schermate reali del frontend finale, 2 gennaio 2027, dati sintetici).}
     \label{fig:screens_dashboard}
 \end{figure}
 
 \subsubsection{2. Mappa Cartografica Georeferenziata}
-La vista \texttt{MapPage} integra la mappa del territorio comunale di Trento tramite la libreria Leaflet (Figura~\ref{fig:screen_map}). Ciascun edificio è localizzato con precisione e corredato da un indicatore circolare la cui ampiezza e colorazione rispecchiano la concentrazione degli interventi e il volume di investimento. Al click su un marcatore, si apre un popup informativo con i dati catastali e il link diretto alla scheda dell'edificio.
+La vista \texttt{MapPage} mostra gli edifici su mappa (Figura~\ref{fig:screen_map}): il livello principale è Google Maps quando è configurata la chiave, con fallback automatico o scelta manuale su OpenStreetMap (Leaflet è solo il livello OSM; nella figura è attivo il livello OpenStreetMap, mentre in demo il principale è Google). Non c'è clustering e non sono mostrati dati catastali: le coordinate sono sintetiche su Trento. Al click su un marcatore si apre un popup informativo con il link diretto alla scheda dell'edificio.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\linewidth]{img/mappa.png}
-    \caption{Cartografia georeferenziata degli edifici di Trento su mappa interattiva.}
+    \caption{Mappa degli edifici demo (coordinate sintetiche su Trento) sul livello OpenStreetMap; in demo il livello principale è Google Maps con fallback OSM (schermata reale, 2 gennaio 2027).}
     \label{fig:screen_map}
 \end{figure}
 
@@ -81,28 +81,22 @@ Le viste \texttt{BuildingsPage} (Figura~\ref{fig:screen_edifici}) e \texttt{Inte
     \begin{subfigure}[t]{0.48\linewidth}
         \centering
         \includegraphics[width=\linewidth]{img/edifici.png}
-        \caption{Vista tabellare del catalogo edifici.}
+        \caption{Vista tabellare del catalogo edifici (dati sintetici).}
         \label{fig:screen_edifici}
     \end{subfigure}
     \hfill
     \begin{subfigure}[t]{0.48\linewidth}
         \centering
         \includegraphics[width=\linewidth]{img/interventi.png}
-        \caption{Vista catalogo interventi per tipologia tecnologica.}
+        \caption{Vista catalogo interventi per tipologia tecnologica (dati sintetici).}
         \label{fig:screen_interventi}
     \end{subfigure}
-    \caption{Viste di consultazione dei cataloghi comunali.}
+    \caption{Viste di consultazione dei cataloghi (schermate reali del frontend finale, 2 gennaio 2027, dati sintetici).}
     \label{fig:screens_cataloghi}
 \end{figure}
 
-Su righe intervento, righe edificio, elenco e marker della mappa e scenari salvati A/B il tasto destro apre un menu contestuale dell'applicazione (Figura~\ref{fig:screen_menu_contestuale}); le stesse azioni sono raggiungibili dal pulsante azioni su ogni riga o card, mentre su testo, campi di input e aree vuote resta il menu nativo del browser. Dal catalogo l'operatore aggiunge un intervento ai candidati, ne forza l'inclusione o lo esclude senza cambiare pagina: le azioni scrivono la bozza di scenario condivisa in sessione, lo \texttt{ScenarioBuilder} la carica con badge \emph{Forzato}/\emph{Escluso} e il payload di ottimizzazione porta \texttt{includeOptionIds}/\texttt{excludeOptionIds} al solver, che risponde con motivazione \texttt{ESCLUSO\_ESPLICITO} per le esclusioni. Il menu è navigabile da tastiera (frecce, Home/End, Escape con restituzione del focus) e rispetta \texttt{prefers-reduced-motion}.
+Su righe intervento, righe edificio, elenco e marker della mappa e scenari salvati A/B il tasto destro apre un menu contestuale dell'applicazione (dettaglio edificio, aggiunta ai candidati, inclusione forzata, esclusione, mostra sulla mappa); le stesse azioni sono raggiungibili dal pulsante azioni su ogni riga o card, mentre su testo, campi di input e aree vuote resta il menu nativo del browser. Dal catalogo l'operatore aggiunge un intervento ai candidati, ne forza l'inclusione o lo esclude senza cambiare pagina: le azioni scrivono la bozza di scenario condivisa in sessione, lo \texttt{ScenarioBuilder} la carica con badge \emph{Forzato}/\emph{Escluso} e il payload di ottimizzazione porta \texttt{includeOptionIds}/\texttt{excludeOptionIds} al solver, che risponde con motivazione \texttt{ESCLUSO\_ESPLICITO} per le esclusioni. Il menu è navigabile da tastiera (frecce, Home/End, Escape con restituzione del focus) e rispetta \texttt{prefers-reduced-motion}.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\linewidth]{img/menu-contestuale.png}
-    \caption{Menu contestuale su una riga intervento del catalogo demo (dati sintetici dichiarati): dettaglio edificio, aggiunta ai candidati, inclusione forzata, esclusione e mostra sulla mappa.}
-    \label{fig:screen_menu_contestuale}
-\end{figure}
 
 \subsubsection{4. Configurazione Scenario (\texttt{ScenarioBuilder})}
 La vista \texttt{ScenarioBuilder} (Figura~\ref{fig:screen_scenario}) rappresenta la cabina di regia operativa per l'operatore tecnico:
@@ -116,19 +110,19 @@ La vista \texttt{ScenarioBuilder} (Figura~\ref{fig:screen_scenario}) rappresenta
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\linewidth]{img/scenario.png}
-    \caption{Schermata di configurazione dello scenario decisionale e dei vincoli.}
+    \caption{Configurazione dello scenario decisionale e dei vincoli include/exclude (schermata reale del frontend finale, 2 gennaio 2027, dati sintetici).}
     \label{fig:screen_scenario}
 \end{figure}
 
 \subsubsection{5. Risultato dell'Ottimizzazione ed Esploratore Spiegazioni}
 La vista \texttt{ResultPage} (Figura~\ref{fig:screen_risultato}) restituisce l'esito della risoluzione ottima calcolata da OR-Tools CP-SAT.
-La schermata presenta un cruscotto superiore con la spesa totale allocata, il budget residuo non speso e il valore massimo dell'obiettivo raggiunto, certificando la prova matematica di ottimalità e riportando l'hash canonico SHA-256 registrato in audit trail.
+La schermata presenta un cruscotto superiore con la spesa totale allocata, il budget residuo non speso e il valore massimo dell'obiettivo raggiunto, dichiarando lo stato del solver (ottimalità provata solo con stato \texttt{OPTIMAL} entro i timeout) e riportando l'hash canonico SHA-256 registrato in audit trail. La stampa A4 del portafoglio è disponibile da questa vista.
 La sezione inferiore visualizza la tabella completa delle opzioni con il chip di stato (\texttt{Selezionato} / \texttt{Escluso}) e la motivazione deterministica associata calcolata dal motore di spiegazione.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.88\linewidth]{img/risultato.png}
-    \caption{Vista del risultato dell'ottimizzazione con cruscotto KPI e spiegazioni deterministiche.}
+    \caption{Risultato dell'ottimizzazione con KPI, stato del solver e spiegazioni deterministiche (schermata reale, 2 gennaio 2027, dati sintetici).}
     \label{fig:screen_risultato}
 \end{figure}
 
@@ -138,7 +132,7 @@ La vista \texttt{ComparePage} (Figura~\ref{fig:screen_confronto}) affianca due s
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\linewidth]{img/confronto.png}
-    \caption{Vista di confronto What-If tra due scenari con calcolo automatico dei differenziali.}
+    \caption{Confronto What-If tra due scenari con differenziali automatici (schermata reale, 2 gennaio 2027, dati sintetici).}
     \label{fig:screen_confronto}
 \end{figure}
 
@@ -148,16 +142,36 @@ La vista \texttt{SensitivityPage} (Figura~\ref{fig:screen_sensibilita}) espone i
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\linewidth]{img/sensibilita.png}
-    \caption{Vista dell'analisi di sensibilità parametrica con curve di stabilità e heatmap.}
+    \caption{Analisi di sensibilità sul budget con curve di stabilità (schermata reale, 2 gennaio 2027, dati sintetici).}
     \label{fig:screen_sensibilita}
 \end{figure}
 
 \subsubsection{8. Importazione Guidata Dati da CSV}
-La vista \texttt{ImportPage} (Figura~\ref{fig:screen_import}) guida l'operatore nell'ingestione di file esterni. La schermata mostra l'anteprima delle prime righe, il riepilogo della validazione a secco (segnalando errori di formato, chiavi duplicate o assenza di campi obbligatori) e il pulsante finale di autorizzazione al commit atomico sul database.
+La vista \texttt{ImportPage} (Figura~\ref{fig:screen_import}) guida l'operatore nell'ingestione di file esterni (soli edifici). La schermata mostra l'anteprima delle prime righe, il riepilogo della validazione a secco (errori di formato, chiavi duplicate, campi obbligatori assenti) e il commit come dataset salvato transazionale, con nome, provenienza e autorizzazione dichiarati, scarti riportati e righe esistenti non aggiornate; i dataset salvati sono elencabili, attivabili e rimovibili (token amministratore, anche in lettura).
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\linewidth]{img/import.png}
-    \caption{Procedura guidata in tre passi per l'importazione e validazione dati CSV.}
+    \caption{Importazione CSV guidata con validazione e dataset salvati (schermata reale, 2 gennaio 2027, dati sintetici).}
     \label{fig:screen_import}
+\end{figure}
+
+\subsubsection{9. Assistente AI conversazionale}
+La vista \texttt{AiAssistantPage} (Figura~\ref{fig:screen_assistente_ai}) è la sezione dedicata dell'Assistente AI: chat unica con instradamento deterministico per intento (risposte generali su TEPO, proposta di scenario con revisione umana obbligatoria, spiegazione di un risultato ancorata allo snapshot del run selezionato tramite \texttt{ResultExplainer} e \texttt{AiChatService}). Nessuna proposta scrive stato senza conferma dell'operatore; le chiamate AI sono limitate a 20 richieste al minuto per IP.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{img/assistente-ai.png}
+    \caption{Assistente AI conversazionale (schermata reale del frontend finale, 2 gennaio 2027, dati sintetici).}
+    \label{fig:screen_assistente_ai}
+\end{figure}
+
+\subsubsection{10. Impostazioni AI}
+La vista \texttt{AiSettingsPage} (Figura~\ref{fig:screen_impostazioni_ai}), nella sezione Amministrazione, gestisce le configurazioni dei provider LLM: più configurazioni salvate, anche più chiavi diverse dello stesso provider, una sola attiva, chiave write-only cifrata a riposo e mai restituita dalle API; salvataggio, attivazione, verifica ed eliminazione richiedono il token amministratore (dettagli in Sezione~\ref{sec:specifiche_web_api}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{img/impostazioni-ai.png}
+    \caption{Impostazioni AI con configurazioni provider multiple (schermata reale del frontend finale, 2 gennaio 2027, dati sintetici).}
+    \label{fig:screen_impostazioni_ai}
 \end{figure}

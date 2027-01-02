@@ -16,7 +16,7 @@
     ]
         % --- TIER 1: Presentation Tier (Client SPA) ---
         \node[comp, text width=4.5cm] (views) at (-5.0, 0) {
-            \textbf{10 Viste in Navigazione}\\[2pt]
+            \textbf{11 Viste in Navigazione}\\[2pt]
             \footnotesize React 18 SPA Pages $\cdot$ Router
         };
         \node[comp, text width=5.2cm] (shell) at (0, 0) {
@@ -47,7 +47,7 @@
             \textbf{REST Controllers Layer}\\[2pt]
             \footnotesize Scenario $\cdot$ Sensitivity $\cdot$ Import $\cdot$ Building\\
             \footnotesize Intervention $\cdot$ Map $\cdot$ Ai $\cdot$ AiAdmin $\cdot$ Audit\\
-            \footnotesize 22 operazioni REST (Sez.~\ref{sec:specifiche_web_api})
+            \footnotesize 29 operazioni REST su 25 percorsi (Sez.~\ref{sec:specifiche_web_api})
         };
         \node[comp, text width=5.0cm] (exc_h) at (4.4, -6.95) {
             \textbf{Errori e Configurazione}\\[2pt]
@@ -56,12 +56,12 @@
         };
         \node[comp, text width=7.2cm] (app_serv) at (-3.4, -8.75) {
             \textbf{Application Services Layer}\\[2pt]
-            \footnotesize OptimizationService $\cdot$ SensitivityService\\ \footnotesize CatalogRevisionService $\cdot$ AiConfigService
+            \footnotesize OptimizationService $\cdot$ SensitivityService\\ \footnotesize CatalogRevisionService $\cdot$ AiConfigService $\cdot$ ImportDatasetService\\ \footnotesize AiChatService $\cdot$ ResultExplainer
         };
         \node[comp, text width=5.0cm] (repos) at (4.4, -8.75) {
             \textbf{Spring Data JPA Repos}\\[2pt]
             \footnotesize Building $\cdot$ Option $\cdot$ Type $\cdot$ Run\\
-            \footnotesize AiConfig $\cdot$ AiAudit $\cdot$ CatalogRevision
+            \footnotesize AiProviderConfig $\cdot$ AiAudit $\cdot$ CatalogRevision $\cdot$ ImportDataset
         };
         \begin{scope}[on background layer]
             \node[box, fit=(ctrl_rest) (exc_h) (app_serv) (repos), label={[xshift=3.5cm]above:{\normalsize\textbf{Application Tier: Spring Boot 3.3.4 (Java 21 LTS)}}}] (box_backend) {};
@@ -99,7 +99,7 @@
         % --- TIER 5: Persistence Tier (PostgreSQL) ---
         \node[db, text width=14.8cm] (db_final) at (0, -17.85) {
             \textbf{PostgreSQL 16 Relational Database Engine}\\[2pt]
-            \footnotesize Migrazioni Flyway V1--V4 (snapshot run, config AI) $\cdot$ FK su Catalogo $\cdot$ Indici B-Tree $\cdot$ Transazioni ACID
+            \footnotesize Migrazioni Flyway V1--V7 $\cdot$ FK su Catalogo $\cdot$ Indici B-Tree $\cdot$ Transazioni ACID
         };
 
         % --- CONNECTORS ---
@@ -117,7 +117,7 @@
         \draw[arrow, thick] (repos.east) -- ++(0.7cm, 0) coordinate (p_jdbc) -- node[right=3pt, pos=0.45, font=\small\bfseries, align=left] {JDBC Pool\\HikariCP\\Audit Runs} (p_jdbc |- db_final.north);
         \node[fill=white, font=\small\bfseries, text=orange!90, anchor=south west, yshift=10pt, align=left, inner sep=2pt] at (box_solver.north west) {Optimization \& Explanation Subsystem};
     \end{tikzpicture}
-    \caption{Component Diagram di TEPO verificato sul codice di \texttt{main} (31/12/2026): 10 viste, 9 controller, servizi applicativi e di configurazione, repository, solver, sottosistema AI e persistenza.}
+    \caption{Component Diagram di TEPO verificato sul codice di \texttt{main} (2 gennaio 2027): 11 viste, 9 controller, 29 operazioni REST, servizi applicativi e di configurazione, repository, solver, sottosistema AI e persistenza.}
     \label{fig:cmp_final}
 \end{figure}
 
@@ -183,6 +183,8 @@ La Figura~\ref{fig:class_final} illustra il diagramma delle classi consolidato, 
             - runId: String (PK)\\
             - scenarioId: String\\
             - snapshotId: String\\
+            - candidatesJson: String\\
+            - catalogRevision: long\\
             - objective: Objective\\
             - problemHash: String\\
             - budgetCents: long\\
@@ -254,10 +256,10 @@ La Figura~\ref{fig:class_final} illustra il diagramma delle classi consolidato, 
 \end{figure}
 
 \begin{enumerate}[label=\alph*), itemsep=0.2em]
-    \item \textbf{Package Domain:} Comprende le entità di catalogo (\texttt{Building}, \texttt{InterventionOption}, \texttt{InterventionType}), l'enumerazione di provenienza (\texttt{DataProvenance}), l'obiettivo di ottimizzazione (\texttt{Objective}) e l'entità di audit (\texttt{OptimizationRun}).
+    \item \textbf{Package Domain:} Comprende le entità di catalogo (\texttt{Building}, \texttt{InterventionOption}, \texttt{InterventionType}), l'enumerazione di provenienza (\texttt{DataProvenance}), l'obiettivo di ottimizzazione (\texttt{Objective}), l'entità di audit (\texttt{OptimizationRun}) e le entità \texttt{AiProviderConfig}, \texttt{ImportDataset} (con \texttt{ImportDatasetBuilding}) e \texttt{CatalogRevision}.
     \item \textbf{Package Optimization:} Definisce l'interfaccia \texttt{OptimizationSolver}, le classi di modellazione del problema (\texttt{OptimizationProblem}, \texttt{CandidateOption}, \texttt{ScenarioConstraint}), il solutore nativo \texttt{OrToolsSolver}, il calcolatore di hash canonico \texttt{ProblemHasher} e il generatore di motivazioni \texttt{ExplanationService}.
-    \item \textbf{Package Application:} Incapsula la logica transazionale di coordinamento nei servizi \texttt{OptimizationService}, \texttt{SensitivityService} e \texttt{CatalogRevisionService}, oltre alle interfacce di persistenza Spring Data JPA (catalogo, run, configurazione e audit AI, revisione catalogo). Il package \texttt{configuration} contiene \texttt{AdminTokenFilter}, \texttt{OpenApiConfig}, CORS, forward SPA, caricamento dati demo e normalizzazione dell'URL database.
-    \item \textbf{Package AI:} Contiene l'interfaccia strategica \texttt{AiAssistant} con le implementazioni polimorfiche \texttt{LlmAiAssistant} e \texttt{RuleBasedAiAssistant}, il DTO \texttt{ScenarioProposal} e il sottopackage \texttt{ai/llm} (configurazione provider, cifratura della chiave, client OpenAI-compatibile, parser e prompt).
+    \item \textbf{Package Application:} Incapsula la logica transazionale di coordinamento nei servizi \texttt{OptimizationService}, \texttt{SensitivityService}, \texttt{CatalogRevisionService} e \texttt{ImportDatasetService}, oltre alle interfacce di persistenza Spring Data JPA (catalogo, run, configurazioni e audit AI, revisione catalogo, dataset di import). Il package \texttt{configuration} contiene \texttt{AdminTokenFilter}, \texttt{OpenApiConfig}, CORS, forward SPA, caricamento dati demo e normalizzazione dell'URL database.
+    \item \textbf{Package AI:} Contiene l'interfaccia strategica \texttt{AiAssistant} con le implementazioni polimorfiche \texttt{LlmAiAssistant} e \texttt{RuleBasedAiAssistant}, il servizio conversazionale \texttt{AiChatService} (instradamento per intento), \texttt{ResultExplainer} (spiegazione ancorata allo snapshot del run), il DTO \texttt{ScenarioProposal} e il sottopackage \texttt{ai/llm} (configurazioni provider con più chiavi, cifratura delle chiavi, client OpenAI-compatibile, parser e prompt).
 \end{enumerate}
 
 Per leggibilità, il diagramma riporta i campi principali delle entità; \texttt{OptimizationRun} include inoltre i totali economici ed energetici, \texttt{canonicalTieBreakCompleted} e \texttt{excludedOptionsJson}, mentre \texttt{Building} e \texttt{InterventionOption} includono i restanti campi descritti nello schema ER.
@@ -328,6 +330,8 @@ La persistenza dei dati è gestita dal motore relazionale PostgreSQL 16. La stru
             scenario\_id: VARCHAR(64) [NN]\\
             problem\_hash: VARCHAR(64)\\
             snapshot\_id: VARCHAR(64)\\
+            candidates\_json: TEXT\\
+            catalog\_revision: BIGINT\\
             objective: VARCHAR(32)\\
             budget\_cents: BIGINT [NN]\\
             total\_investment\_cents: BIGINT [NN]\\
@@ -346,14 +350,14 @@ La persistenza dei dati è gestita dal motore relazionale PostgreSQL 16. La stru
         };
 
         % --- RELAZIONI E COLLEGAMENTI ORTOGONALI PULITI ---
-        % Relazione Options -> Buildings (1 a N, verticale su colonna sinistra)
+        % Collegamento Options -> Buildings (1 a N, verticale su colonna sinistra)
         \draw[thick] (options.north) -- 
             node[left, font=\scriptsize\bfseries] {N} 
             node[left, near end, font=\scriptsize\bfseries] {1} 
             node[right, font=\tiny\itshape, align=left] {riferisce\\edificio} 
             (buildings.south);
 
-        % Relazione Options -> Types (N a 1, attraverso il corridoio centrale vuoto)
+        % Collegamento Options -> Types (N a 1, attraverso il corridoio centrale vuoto)
         % options.east esce a x=-1.1, sale lungo il corridoio x=0 ed entra in types.west a x=1.1
         \draw[thick] (options.east) -- ++(1.1, 0) 
             node[above, near start, font=\scriptsize\bfseries] {N}
@@ -368,7 +372,7 @@ La persistenza dei dati è gestita dal motore relazionale PostgreSQL 16. La stru
             \texttt{scenario\_id} senza FK
         };
     \end{tikzpicture}
-    \caption{Entity-Relationship Diagram (ERD) del database relazionale di TEPO.}
+    \caption{Entity-Relationship Diagram (ERD) del database relazionale di TEPO (tabelle principali; le tabelle aggiuntive V3--V7 sono elencate nella Tabella~\ref{tab:tabelle_aggiuntive}).}
     \label{fig:erd_diagram}
 \end{figure}
 
@@ -379,6 +383,28 @@ Le scelte di modellazione dello schema relazionale evidenziano:
     \item \textbf{Relazione di audit senza FK:} La colonna \texttt{scenario\_id} di \texttt{optimization\_runs} non ha una chiave esterna verso una tabella degli scenari, perché lo scenario è gestito lato client e non è persistito come entità dedicata.
     \item \textbf{Indici di Performance B-Tree:} L'indice \texttt{idx\_options\_building} su \path{intervention_options} accelera le query di aggregazione degli edifici, mentre gli indici \texttt{idx\_runs\_scenario} e \texttt{idx\_runs\_created} ottimizzano le interrogazioni temporali del registro di audit.
 \end{itemize}
+
+\paragraph{Migrazioni Flyway V1--V7 e tabelle aggiuntive}
+Lo schema è versionato con Flyway: V1 catalogo (edifici, tipologie, opzioni), V2 \texttt{optimization\_runs}, V3 snapshot immutabile del run e \texttt{catalog\_revision}, V4 \texttt{ai\_config} e \texttt{ai\_audit}, V5 dataset di import, V6 \texttt{ai\_provider\_config}, V7 chiavi AI multiple per provider. Per leggibilità il diagramma ER mostra le quattro tabelle principali; le tabelle aggiuntive introdotte da V3--V7 sono elencate esplicitamente nella Tabella~\ref{tab:tabelle_aggiuntive} invece di essere disegnate nel diagramma. La tabella \texttt{optimization\_runs} include inoltre le colonne \texttt{candidates\_json} e \texttt{catalog\_revision}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{} >{\RaggedRight\arraybackslash}p{4.6cm} >{\RaggedRight\arraybackslash}p{1.6cm} >{\RaggedRight\arraybackslash}X @{}}
+\toprule
+\textbf{Tabella} & \textbf{Migrazione} & \textbf{Ruolo} \\
+\midrule
+\texttt{catalog\_revision} & V3 & Revisione corrente del catalogo, riferita dagli snapshot dei run. \\
+\texttt{ai\_config} & V4 & Configurazione AI originaria (superata dalle configurazioni multiple V6/V7). \\
+\texttt{ai\_audit} & V4 & Registro di audit delle operazioni AI, senza chiavi. \\
+\texttt{import\_datasets} & V5 & Dataset di import salvati: nome, provenienza, autorizzazione, stato attivo. \\
+\texttt{import\_dataset\_buildings} & V5 & Edifici appartenenti a ciascun dataset di import salvato. \\
+\texttt{ai\_provider\_config} & V6--V7 & Configurazioni provider AI multiple, anche più chiavi dello stesso provider, una attiva; chiave cifrata write-only e impronta di deduplica. \\
+\bottomrule
+\end{tabularx}
+\caption{Tabelle aggiuntive dello schema (migrazioni V3--V7), non disegnate nel diagramma ER per leggibilità.}
+\label{tab:tabelle_aggiuntive}
+\end{table}
 
 \subsection{Sequence Diagrams dei Flussi Chiave}
 Per descrivere la dinamica temporale del sistema, vengono riportati di seguito i diagrammi di sequenza relativi ai tre flussi operativi più critici di TEPO.
@@ -462,7 +488,7 @@ La Figura~\ref{fig:seq_ai} descrive il pattern \emph{Human-in-the-Loop}: l'opera
     ]
         % Lifelines
         \node[actor] (user) at (0.5, 0) {Operatore\\Tecnico};
-        \node[actor] (ui) at (3.8, 0) {AiAssistant\\Panel (React)};
+        \node[actor] (ui) at (3.8, 0) {AiAssistant\\Page (React)};
         \node[actor] (ctrl) at (7.2, 0) {AiController\\(Spring Boot)};
         \node[actor] (llm) at (10.6, 0) {LlmAiAssistant\\(Provider REST)};
         \node[actor] (rule) at (14.0, 0) {RuleBasedAi\\Assistant};
@@ -500,7 +526,7 @@ La Figura~\ref{fig:seq_ai} descrive il pattern \emph{Human-in-the-Loop}: l'opera
 \end{figure}
 
 \subsubsection{Flusso 3: Importazione Dati CSV con Validazione a Secco (Dry-Run)}
-La Figura~\ref{fig:seq_import} evidenzia il processo di importazione in due stadi: l'operatore carica un CSV di edifici; il backend lo valida a secco restituendo le eventuali righe errate senza toccare il database; dopo la conferma esplicita, le righe valide vengono salvate una per una e gli scarti sono restituiti per la riconciliazione. Non è prevista una transazione unica.
+La Figura~\ref{fig:seq_import} evidenzia il processo di importazione in due stadi: l'operatore carica un CSV di edifici; il backend lo valida a secco restituendo le eventuali righe errate senza toccare il database; dopo la conferma esplicita, le righe valide vengono salvate come dataset transazionale (con nome, provenienza e autorizzazione dichiarati) e gli scarti sono restituiti per la riconciliazione; le righe esistenti non vengono aggiornate e il dataset può essere attivato o rimosso.
 
 \begin{figure}[H]
     \centering
@@ -535,10 +561,10 @@ La Figura~\ref{fig:seq_import} evidenzia il processo di importazione in due stad
         \draw[retmsg] (5.0, -5.25) -- node[above=2pt, text width=4.2cm, align=center] {Visualizza statistiche\\e prospetto di validazione} (0.6, -5.25);
         \draw[msg] (0.6, -6.05) -- node[above=2pt, text width=4.2cm, align=center] {Clicca ``Importa i record validi''} (5.0, -6.05);
         \draw[msg] (5.0, -6.85) -- node[above=2pt, text width=4.4cm, align=center] {POST /api/imports/buildings/commit} (9.6, -6.85);
-        \draw[msg] (9.6, -7.65) -- node[above=2pt, text width=4.2cm, align=center] {save(building)\\per riga valida} (14.0, -7.65);
+        \draw[msg] (9.6, -7.65) -- node[above=2pt, text width=4.2cm, align=center] {salva dataset\\transazionale} (14.0, -7.65);
         \draw[retmsg] (9.6, -8.45) -- node[above=2pt, text width=4.4cm, align=center] {HTTP 200 OK\\(inserted/skipped)} (5.0, -8.45);
         \draw[retmsg] (5.0, -9.05) -- node[above=2pt, text width=4.2cm, align=center] {Notifica Toast\\nessun refresh automatico} (0.6, -9.05);
     \end{tikzpicture}
-    \caption{Sequence Diagram: importazione CSV edifici in due fasi (dry-run e commit parziale).}
+    \caption{Sequence Diagram: importazione CSV edifici in due fasi (dry-run e commit come dataset salvato).}
     \label{fig:seq_import}
 \end{figure}
